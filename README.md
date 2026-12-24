@@ -6,7 +6,7 @@
 [![PyPI version](https://badge.fury.io/py/swelist.svg)](https://badge.fury.io/py/swelist)
 [![Python Versions](https://img.shields.io/pypi/pyversions/swelist.svg)](https://pypi.org/project/swelist/)
 
-A CLI tool for job seekers to track tech internships and new-grad positions. Data is sourced from the [Summer2025-Internships](https://github.com/SimplifyJobs/Summer2025-Internships) and [New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) repositories.
+A CLI tool for job seekers to track tech internships and new-grad positions. Data is sourced from the [Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) repositories.
 
 ## Features
 
@@ -25,6 +25,20 @@ A CLI tool for job seekers to track tech internships and new-grad positions. Dat
 pip install swelist
 ```
 
+## Save a listing to OfferPlus
+
+Run `swelist run --role newgrad` or `swelist run --role internship`. Copy the full
+`swelist save newgrad:<id>` or `swelist save internship:<id>` command beside a role.
+
+Create a personal key under [Profile](https://www.offerplus.io/profile) → Agent API Keys.
+Set `OFFERPLUS_API_KEY` in your environment through your secret manager. Keep the key
+private and revoke it from Profile when finished. It also grants access to your applications.
+
+Only an explicit save sends the selected listing's HTTPS URL, company and title to OfferPlus.
+It refreshes the public feed, reuses an existing bookmark on retry and prints links to
+[Saved Jobs](https://www.offerplus.io/saved-jobs) and ResumeGPT. Saving never applies for
+a job or uploads the local tracker. Searches send no analytics to OfferPlus.
+
 ## Usage
 
 ### Command Line
@@ -32,19 +46,19 @@ pip install swelist
 Basic usage:
 ```bash
 # Show internship positions from last 24 hours (default)
-swelist
+swelist run
 
 # Show new-grad positions from last 24 hours
-swelist --role newgrad
+swelist run --role newgrad
 
 # Show internship positions from last week
-swelist --role internship --timeframe lastweek
+swelist run --role internship --timeframe lastweek
 
 # Show internship positions for Toronto
-swelist --role internship --location Toronto
+swelist run --role internship --location Toronto
 
 # Show new-grad positions for last month for Boston and New York
-swelist --role newgrad --timeframe lastmonth --location "Boston, New York"
+swelist run --role newgrad --timeframe lastmonth --location "Boston, New York"
 ```
 
 ### Options
@@ -137,7 +151,7 @@ This enables use cases like:
 ```
 Welcome to swelist.com
 Last updated: Sun Feb 23 13:03:45 2025
-Found 1227 tech internships from 2025Summer-Internships
+Found 1227 tech internships from Summer2027-Internships
 Found 103 new-grad tech jobs from New-Grad-Positions
 Sign-up below to receive updates when new internships/jobs are added
 

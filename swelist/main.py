@@ -1,14 +1,12 @@
-import json
 import time
-import urllib.request
+import sys
+import re
 from datetime import datetime
 import typer
-from typing import Optional, Annotated
+from typing import Annotated
 from rich import print
 from enum import Enum
-import ssl
-
-ssl._create_default_https_context = ssl._create_stdlib_context
+from swelist.offerplus import available, listings, save
 
 class Role(str, Enum):
     internship = "internship"
@@ -20,6 +18,7 @@ class TimeFilter(str, Enum):
     lastmonth = "lastmonth"
 
 app = typer.Typer()
+app.command()(save)
 
 from swelist.jobgpt import jobgpt_app
 from swelist.tracker import tracker_app
@@ -28,36 +27,26 @@ app.add_typer(jobgpt_app, name="jobgpt")
 app.add_typer(tracker_app, name="tracker")
 app.add_typer(profile_app, name="profile")
 
-__version__ = "0.1.9"
+__version__ = "0.1.11"
 
-# @app.command()
-def version_callback():
-    print(f"Awesome CLI Version: {__version__}")
-    raise typer.Exit()
 
-def main(
-    version: Annotated[
-        Optional[bool], typer.Option("--version", callback=version_callback)
-    ] = None,
-):
-    pass
+@app.callback(invoke_without_command=True, no_args_is_help=True)
+def main(version: Annotated[bool, typer.Option("--version", is_eager=True)] = False):
+    """Search for roles, save jobs and manage your local application tracker."""
+    if version:
+        typer.echo(f"swelist {__version__}")
+        raise typer.Exit()
 
 
 def get_internship_count():
     try:
-        internship_url = "https://raw.githubusercontent.com/SimplifyJobs/Summer2025-Internships/refs/heads/dev/.github/scripts/listings.json"
-        response = urllib.request.urlopen(internship_url)
-        internship_data = json.load(response)
-        return len(internship_data)
+        return len(listings("internship"))
     except:
         return 0
 
 def get_newgrad_count():
     try:
-        newgrad_url = "https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/refs/heads/dev/.github/scripts/listings.json"
-        response = urllib.request.urlopen(newgrad_url)
-        newgrad_data = json.load(response)
-        return len(newgrad_data)
+        return len(listings("newgrad"))
     except:
         return 0
 
@@ -103,7 +92,7 @@ def print_welcome_message():
     
     print("[bold]Welcome to swelist.com[/bold]")
     print(f"Last updated: {current_time}")
-    print(f"Found {internship_count} tech internships from 2025Summer-Internships")
+    print(f"Found {internship_count} tech internships from Summer2027-Internships")
     print(f"Found {newgrad_count} new-grad tech jobs from New-Grad-Positions")
     print("Sign-up below to receive updates when new internships/jobs are added")
 
@@ -114,19 +103,13 @@ def run(
     location: Annotated[str, typer.Option(help="Location filter")] = "all",
 ):
     """A CLI tool for job seekers to find internships and new-grad positions"""
+    # Windows pipes can default to a code page that loses non-English job details.
+    if sys.platform == "win32" and not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print_welcome_message()
     
-    if role == Role.internship:
-        internship_url = "https://raw.githubusercontent.com/SimplifyJobs/Summer2025-Internships/refs/heads/dev/.github/scripts/listings.json"
-        response = urllib.request.urlopen(internship_url)
-        data = json.load(response)
-    else:
-        newgrad_url = "https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/refs/heads/dev/.github/scripts/listings.json"
-        response = urllib.request.urlopen(newgrad_url)
-        data = json.load(response)
+    data = listings(role.value)
 
-
-    
     # Filter for recent postings based on timeframe
     current_time = time.time()
     time_threshold = 60 * 60 * 24  # 24 hours in seconds
@@ -137,7 +120,7 @@ def run(
         time_threshold = 60 * 60 * 24 * 30  # 30 days in seconds
 
     
-    recent_postings = [x for x in data if abs(x['date_posted']-current_time) < time_threshold]
+    recent_postings = [x for x in data if available(x) and abs(x['date_posted']-current_time) < time_threshold]
 
     # Filter by locations
     location_based_postings = filter_by_location(recent_postings, location)
@@ -154,13 +137,17 @@ def run(
     print(f"\nFound {len(location_based_postings)} postings for location '{location}' in {timeframe}")
 
     for posting in location_based_postings:
-        print(f"\nCompany: {posting['company_name']}")
-        print(f"Title: {posting['title']}")
+        typer.echo(f"\nCompany: {posting['company_name']}")
+        typer.echo(f"Title: {posting['title']}")
+        if posting.get('terms'):
+            typer.echo("Terms: " + ", ".join(posting["terms"]))
         if posting.get('location'):
-            print(f"Location: {posting['location']}")
+            typer.echo(f"Location: {posting['location']}")
         if posting.get('locations'):
-            print(f"locations: {posting['locations']}")
-        print(f"Link: {posting['url']}")
+            typer.echo(f"locations: {posting['locations']}")
+        typer.echo(f"Link: {posting['url']}")
+        if re.fullmatch(r"[a-zA-Z0-9_-]+", str(posting.get("id") or "")):
+            typer.echo(f"Save: swelist save {role.value}:{posting['id']}")
 
 
 if __name__ == "__main__":

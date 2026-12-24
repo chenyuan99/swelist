@@ -78,6 +78,7 @@ Keywords: `find internships`, `new grad jobs`, `job listings`, `job search`, `ap
 -   **Language:** Python
 -   **Distribution:** PyPI
 -   **Execution Model:**
+    -   `swelist save <role>:<id>` — writes one bookmark to OfferPlus only on explicit request. Read OFFERPLUS_API_KEY from the environment and never print it. Use the exact identifier from search results.
     -   `swelist run` — stateless, read-only (fetches live data, no local state)
     -   `swelist jobgpt` — stateless (calls OpenAI API, no local state)
     -   `swelist tracker` — stateful (reads/writes local SQLite at `~/.offerplus/applications.db`)
@@ -103,7 +104,7 @@ human-in-the-loop job search workflows.
 
 ## Data Sources
 
--   SimplifyJobs / Summer2025-Internships
+-   SimplifyJobs / Summer2027-Internships
 -   SimplifyJobs / New-Grad-Positions
 
 Data is fetched live at runtime.
@@ -142,8 +143,8 @@ Controls which category of jobs to retrieve.
 Example:
 
 ``` bash
-swelist --role newgrad
-swelist --role internship --timeframe lastweek --location "Seattle, Remote"
+swelist run --role newgrad
+swelist run --role internship --timeframe lastweek --location "Seattle, Remote"
 ```
 
 ------------------------------------------------------------------------
@@ -161,8 +162,8 @@ Controls recency filtering.
 Example:
 
 ``` bash
-swelist --timeframe lastweek
-swelist --role newgrad --timeframe lastmonth --location "New York, Boston"
+swelist run --timeframe lastweek
+swelist run --role newgrad --timeframe lastmonth --location "New York, Boston"
 ```
 
 ------------------------------------------------------------------------
@@ -180,10 +181,10 @@ Filters job postings by geographic location.
 Example:
 
 ``` bash
-swelist --location Toronto
-swelist --location "Boston, New York, Remote"
-swelist --role newgrad --timeframe lastweek --location "San Francisco, Remote"
-swelist --role internship --timeframe lastmonth --location CA
+swelist run --location Toronto
+swelist run --location "Boston, New York, Remote"
+swelist run --role newgrad --timeframe lastweek --location "San Francisco, Remote"
+swelist run --role internship --timeframe lastmonth --location CA
 ```
 
 ------------------------------------------------------------------------
@@ -329,12 +330,12 @@ Each job entry contains:
 
 ### Realistic output sample
 
-Input: `swelist --role internship --timeframe lastweek --location "Seattle, Remote"`
+Input: `swelist run --role internship --timeframe lastweek --location "Seattle, Remote"`
 
 ```
 Welcome to swelist.com
 Last updated: Sun May 17 18:42:01 2026
-Found 1284 tech internships from 2025Summer-Internships
+Found 1284 tech internships from Summer2027-Internships
 Found 892 new-grad tech jobs from New-Grad-Positions
 Sign-up below to receive updates when new internships/jobs are added
 
