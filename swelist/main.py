@@ -96,6 +96,15 @@ def print_welcome_message():
     print(f"Found {newgrad_count} new-grad tech jobs from New-Grad-Positions")
     print("Sign-up below to receive updates when new internships/jobs are added")
 
+def recent_listings(role: Role, timeframe: TimeFilter) -> list:
+    """Read public listings for one of the CLI's supported time windows."""
+    data = listings(role.value)
+    days = {TimeFilter.lastday: 1, TimeFilter.lastweek: 7, TimeFilter.lastmonth: 30}
+    threshold = days[timeframe] * 86400
+    now = time.time()
+    return [row for row in data if available(row) and abs(row["date_posted"] - now) < threshold]
+
+
 @app.command()
 def run(
     role: Annotated[Role, typer.Option(help="Role type: internship or newgrad")] = Role.internship,
@@ -108,22 +117,7 @@ def run(
         sys.stdout.reconfigure(encoding="utf-8")
     print_welcome_message()
     
-    data = listings(role.value)
-
-    # Filter for recent postings based on timeframe
-    current_time = time.time()
-    time_threshold = 60 * 60 * 24  # 24 hours in seconds
-
-    if timeframe == TimeFilter.lastweek:
-        time_threshold = 60 * 60 * 24 * 7  # 7 days in seconds
-    elif timeframe == TimeFilter.lastmonth:
-        time_threshold = 60 * 60 * 24 * 30  # 30 days in seconds
-
-    
-    recent_postings = [x for x in data if available(x) and abs(x['date_posted']-current_time) < time_threshold]
-
-    # Filter by locations
-    location_based_postings = filter_by_location(recent_postings, location)
+    location_based_postings = filter_by_location(recent_listings(role, timeframe), location)
     
     if not location_based_postings:
         if location.lower() == "all":

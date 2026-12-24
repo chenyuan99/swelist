@@ -25,6 +25,16 @@ swelist profile report          # generate an HTML career profile from profile.m
 
 Python 3.9–3.12 supported. Install dev deps: `pip install -r requirements.txt`
 
+CI and PyPI builds use the same hashed wheels. After editing `requirements.txt` or the build
+requirements, update `.github/requirements-ci.in` as needed and rerun the command in the
+header of `.github/requirements-ci.txt`. Use `--upgrade` for a deliberate dependency refresh.
+Keep `--no-isolation` on the build so it uses the verified build tools.
+
+For ClawHub updates, edit `.github/clawhub/package.json`, then run
+`npm install --package-lock-only --ignore-scripts` and `npm ci --ignore-scripts` in that
+directory. The minimatch override keeps ignore-walk on a patched release. Revisit it when
+updating ClawHub. Test with `clawhub sync --help` from the local install without logging in.
+
 ---
 
 ## Project Layout
@@ -37,7 +47,7 @@ swelist/               Python package (CLI source)
   profile_cli.py       swelist profile — career profile report subcommands
   report.py            HTML dashboard generator used by `swelist tracker report`
   profile.py           HTML career profile generator used by `swelist profile report`
-  agent.py             prototype: parses swelist output into JSON via LLM
+  agent.py             read-only search prototype (python -m swelist.agent) using structured model output
 tests/                 pytest suite
 skills/                Claude Code skill files (see Skill System below)
   application-manager.md

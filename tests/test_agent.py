@@ -1,8 +1,10 @@
 import os
-import subprocess
 import json
 import ast
 import pytest
+from typer.testing import CliRunner
+
+from swelist.main import app
 
 try:
     from dotenv import load_dotenv
@@ -26,12 +28,10 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def run_cmd(cmd: str) -> str:
-    """Execute shell command and return stdout."""
-    p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    if p.returncode != 0:
-        raise RuntimeError(p.stderr.strip() or "Command failed")
-    return p.stdout
+def run_internship_search() -> str:
+    result = CliRunner().invoke(app, ["run", "--role", "internship", "--timeframe", "lastday"])
+    assert result.exit_code == 0, result.output
+    return result.stdout
 
 
 def parse_job_postings(output: str) -> list[dict]:
@@ -100,7 +100,7 @@ SKILLS_MD:
 
 def test_swelist_execution():
     """Test swelist command executes and returns job postings."""
-    output = run_cmd("swelist run --role internship --timeframe lastday")
+    output = run_internship_search()
     assert "Company:" in output
     assert "Title:" in output
     assert "Link:" in output
@@ -109,7 +109,7 @@ def test_swelist_execution():
 
 def test_swelist_parsing():
     """Test parsing swelist output into structured JSON."""
-    output = run_cmd("swelist run --role internship --timeframe lastday")
+    output = run_internship_search()
     jobs = parse_job_postings(output)
 
     if jobs:  # Only assert if there are postings

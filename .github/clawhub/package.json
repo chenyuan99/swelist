@@ -1,0 +1,12 @@
+{
+  "name": "swelist-skill-publisher",
+  "private": true,
+  "dependencies": {
+    "clawhub": "0.28.3"
+  },
+  "overrides": {
+    "ignore-walk": {
+      "minimatch": "11.0.22"
+    }
+  }
+}
