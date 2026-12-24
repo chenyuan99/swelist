@@ -1,4 +1,5 @@
 import time
+import sys
 import re
 from datetime import datetime
 import typer
@@ -95,7 +96,7 @@ def print_welcome_message():
     
     print("[bold]Welcome to swelist.com[/bold]")
     print(f"Last updated: {current_time}")
-    print(f"Found {internship_count} tech internships from 2025Summer-Internships")
+    print(f"Found {internship_count} tech internships from Summer2027-Internships")
     print(f"Found {newgrad_count} new-grad tech jobs from New-Grad-Positions")
     print("Sign-up below to receive updates when new internships/jobs are added")
 
@@ -106,6 +107,9 @@ def run(
     location: Annotated[str, typer.Option(help="Location filter")] = "all",
 ):
     """A CLI tool for job seekers to find internships and new-grad positions"""
+    # Windows pipes can default to a code page that loses non-English job details.
+    if sys.platform == "win32" and not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     print_welcome_message()
     
     data = listings(role.value)
@@ -137,13 +141,15 @@ def run(
     print(f"\nFound {len(location_based_postings)} postings for location '{location}' in {timeframe}")
 
     for posting in location_based_postings:
-        print(f"\nCompany: {posting['company_name']}")
-        print(f"Title: {posting['title']}")
+        typer.echo(f"\nCompany: {posting['company_name']}")
+        typer.echo(f"Title: {posting['title']}")
+        if posting.get('terms'):
+            typer.echo("Terms: " + ", ".join(posting["terms"]))
         if posting.get('location'):
-            print(f"Location: {posting['location']}")
+            typer.echo(f"Location: {posting['location']}")
         if posting.get('locations'):
-            print(f"locations: {posting['locations']}")
-        print(f"Link: {posting['url']}")
+            typer.echo(f"locations: {posting['locations']}")
+        typer.echo(f"Link: {posting['url']}")
         if re.fullmatch(r"[a-zA-Z0-9_-]+", str(posting.get("id") or "")):
             typer.echo(f"Save: swelist save {role.value}:{posting['id']}")
 

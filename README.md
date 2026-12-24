@@ -6,7 +6,7 @@
 [![PyPI version](https://badge.fury.io/py/swelist.svg)](https://badge.fury.io/py/swelist)
 [![Python Versions](https://img.shields.io/pypi/pyversions/swelist.svg)](https://pypi.org/project/swelist/)
 
-A CLI tool for job seekers to track tech internships and new-grad positions. Data is sourced from the [Summer2025-Internships](https://github.com/SimplifyJobs/Summer2025-Internships) and [New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) repositories.
+A CLI tool for job seekers to track tech internships and new-grad positions. Data is sourced from the [Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) repositories.
 
 ## Features
 
@@ -151,7 +151,7 @@ This enables use cases like:
 ```
 Welcome to swelist.com
 Last updated: Sun Feb 23 13:03:45 2025
-Found 1227 tech internships from 2025Summer-Internships
+Found 1227 tech internships from Summer2027-Internships
 Found 103 new-grad tech jobs from New-Grad-Positions
 Sign-up below to receive updates when new internships/jobs are added
 

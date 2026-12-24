@@ -104,7 +104,7 @@ human-in-the-loop job search workflows.
 
 ## Data Sources
 
--   SimplifyJobs / Summer2025-Internships
+-   SimplifyJobs / Summer2027-Internships
 -   SimplifyJobs / New-Grad-Positions
 
 Data is fetched live at runtime.
@@ -335,7 +335,7 @@ Input: `swelist run --role internship --timeframe lastweek --location "Seattle, 
 ```
 Welcome to swelist.com
 Last updated: Sun May 17 18:42:01 2026
-Found 1284 tech internships from 2025Summer-Internships
+Found 1284 tech internships from Summer2027-Internships
 Found 892 new-grad tech jobs from New-Grad-Positions
 Sign-up below to receive updates when new internships/jobs are added
 

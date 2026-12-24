@@ -52,7 +52,7 @@ Human-in-the-loop job search workflows
 
 ## Data Sources
 
--   SimplifyJobs / Summer2025-Internships
+-   SimplifyJobs / Summer2027-Internships
 -   SimplifyJobs / New-Grad-Positions
 
 Data is fetched live at runtime.

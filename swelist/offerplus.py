@@ -10,7 +10,7 @@ from uuid import UUID
 import typer
 
 FEEDS = {
-    "internship": "https://raw.githubusercontent.com/SimplifyJobs/Summer2025-Internships/refs/heads/dev/.github/scripts/listings.json",
+    "internship": "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/refs/heads/dev/.github/scripts/listings.json",
     "newgrad": "https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/refs/heads/dev/.github/scripts/listings.json",
 }
 HOST = "lwexhbimtxpndhsidogl.supabase.co"

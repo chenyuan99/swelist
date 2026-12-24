@@ -89,3 +89,12 @@ def test_no_redirect_or_token_leak(client, status):
     assert "savedJobId=" not in result.output
     assert host.call_count == 1
     host.return_value.close.assert_called_once()
+
+def test_current_internship_feed_and_terms(client):
+    host, feed = client
+    feed.return_value.read.return_value = json.dumps([{**ITEM, "terms": ["Summer 2027"]}]).encode()
+    result = runner.invoke(app, ["run", "--role", "internship"])
+    assert result.exit_code == 0 and "Terms: Summer 2027" in result.output
+    assert "swelist save internship:" + ID in result.output
+    assert "Summer2027-Internships" in feed.call_args.args[0]
+    host.assert_not_called()
