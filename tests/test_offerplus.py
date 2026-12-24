@@ -98,3 +98,11 @@ def test_current_internship_feed_and_terms(client):
     assert "swelist save internship:" + ID in result.output
     assert "Summer2027-Internships" in feed.call_args.args[0]
     host.assert_not_called()
+
+
+def test_version_without_feed_or_key(client):
+    host, feed = client
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0 and "swelist 0.1.11" in result.output
+    host.assert_not_called()
+    feed.assert_not_called()

@@ -3,7 +3,7 @@ import sys
 import re
 from datetime import datetime
 import typer
-from typing import Optional, Annotated
+from typing import Annotated
 from rich import print
 from enum import Enum
 from swelist.offerplus import available, listings, save
@@ -27,19 +27,15 @@ app.add_typer(jobgpt_app, name="jobgpt")
 app.add_typer(tracker_app, name="tracker")
 app.add_typer(profile_app, name="profile")
 
-__version__ = "0.1.9"
+__version__ = "0.1.11"
 
-# @app.command()
-def version_callback():
-    print(f"Awesome CLI Version: {__version__}")
-    raise typer.Exit()
 
-def main(
-    version: Annotated[
-        Optional[bool], typer.Option("--version", callback=version_callback)
-    ] = None,
-):
-    pass
+@app.callback(invoke_without_command=True, no_args_is_help=True)
+def main(version: Annotated[bool, typer.Option("--version", is_eager=True)] = False):
+    """Search for roles, save jobs and manage your local application tracker."""
+    if version:
+        typer.echo(f"swelist {__version__}")
+        raise typer.Exit()
 
 
 def get_internship_count():
