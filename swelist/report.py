@@ -17,14 +17,15 @@ from typing import Optional
 BASE_COLUMNS = ["name", "status", "job_id", "applied_on", "notes", "updated_at"]
 EXTRA_COLUMNS = ["company", "last_touch", "interview_date", "next_action", "link", "tags"]
 
-BUCKET_ORDER = ["Active", "Interview", "Offer", "Hired", "Rejected/Closed"]
+CLOSED_BUCKET = "Rejected/Closed"
+BUCKET_ORDER = ["Active", "Interview", "Offer", "Hired", CLOSED_BUCKET]
 
 BUCKET_COLORS = {
     "Active": "#3b82f6",
     "Interview": "#f59e0b",
     "Offer": "#8b5cf6",
     "Hired": "#22c55e",
-    "Rejected/Closed": "#ef4444",
+    CLOSED_BUCKET: "#ef4444",
 }
 
 # Covers both the current pipeline statuses and the older Not started/In
@@ -39,8 +40,8 @@ STATUS_BUCKETS = {
     "offer": "Offer",
     "hired": "Hired",
     "done": "Hired",
-    "rejected": "Rejected/Closed",
-    "withdrawn": "Rejected/Closed",
+    "rejected": CLOSED_BUCKET,
+    "withdrawn": CLOSED_BUCKET,
 }
 
 
@@ -90,7 +91,7 @@ def compute_stats(rows: "list[dict]") -> dict:
 
     resolved = [r for r in rows if r["bucket"] != "Active"]
     past_screen = [r for r in rows if r["bucket"] in ("Interview", "Offer", "Hired")]
-    rejected = by_bucket.get("Rejected/Closed", 0)
+    rejected = by_bucket.get(CLOSED_BUCKET, 0)
 
     funnel_stages = {
         "Applied": total,

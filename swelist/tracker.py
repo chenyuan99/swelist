@@ -10,11 +10,12 @@ import typer
 from rich import print
 from rich.table import Table
 
-from swelist.report import build_report
+from swelist.report import BUCKET_ORDER, build_report
 
 tracker_app = typer.Typer(help="Local SQLite job application tracker")
 
 DEFAULT_DB = os.path.expanduser("~/.offerplus/applications.db")
+DB_HELP = "Path to SQLite database"
 
 INIT_SQL = """
 CREATE TABLE IF NOT EXISTS applications (
@@ -27,7 +28,9 @@ CREATE TABLE IF NOT EXISTS applications (
 );
 """
 
-STATUS_VALUES = {"Not started", "In progress", "Rejected", "Done"}
+DEFAULT_STATUS = "Not started"
+STATUS_VALUES = (DEFAULT_STATUS, "In progress", "Rejected", "Done")
+STATUS_HELP = " | ".join(STATUS_VALUES)
 
 
 def _connect(db_path: str) -> sqlite3.Connection:
@@ -39,7 +42,7 @@ def _connect(db_path: str) -> sqlite3.Connection:
 
 @tracker_app.command("init")
 def tracker_init(
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
 ):
     """Initialize the tracker database (safe to re-run)."""
     conn = _connect(db)
@@ -53,7 +56,7 @@ def tracker_init(
 def tracker_list(
     status: Optional[str] = typer.Option(None, help="Filter by status"),
     company: Optional[str] = typer.Option(None, help="Filter by company name (partial match)"),
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
 ):
     """List tracked job applications."""
     conn = _connect(db)
@@ -87,7 +90,7 @@ def tracker_list(
         "Done": "green",
         "In progress": "yellow",
         "Rejected": "red",
-        "Not started": "dim",
+        DEFAULT_STATUS: "dim",
     }
 
     for row in rows:
@@ -107,11 +110,11 @@ def tracker_list(
 @tracker_app.command("add")
 def tracker_add(
     name: str = typer.Argument(help='Application name e.g. "Amazon — SDE, AWS"'),
-    status: str = typer.Option("Not started", help="Status: Not started | In progress | Rejected | Done"),
+    status: str = typer.Option(DEFAULT_STATUS, help=f"Status: {STATUS_HELP}"),
     job_id: Optional[str] = typer.Option(None, help="Job ID from the posting"),
     applied_on: Optional[str] = typer.Option(None, help="Date applied (YYYY-MM-DD)"),
     notes: Optional[str] = typer.Option(None, help="Free-text notes"),
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
 ):
     """Add a new application (skips silently if name already exists)."""
     if status not in STATUS_VALUES:
@@ -133,9 +136,9 @@ def tracker_add(
 @tracker_app.command("update")
 def tracker_update(
     name: str = typer.Argument(help='Application name to update'),
-    status: str = typer.Option(..., help="New status: Not started | In progress | Rejected | Done"),
+    status: str = typer.Option(..., help=f"New status: {STATUS_HELP}"),
     notes: Optional[str] = typer.Option(None, help="Replace notes (omit to leave unchanged)"),
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
 ):
     """Update the status (and optionally notes) of an existing application."""
     if status not in STATUS_VALUES:
@@ -164,7 +167,7 @@ def tracker_update(
 @tracker_app.command("get")
 def tracker_get(
     name: str = typer.Argument(help="Exact application name to look up"),
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
 ):
     """Get a single application by exact name (JSON output for agent use)."""
     conn = _connect(db)
@@ -183,7 +186,7 @@ def tracker_get(
 @tracker_app.command("export")
 def tracker_export(
     format: str = typer.Option("csv", help="Export format: csv or json"),
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
 ):
     """Export all applications to CSV or JSON (stdout)."""
     conn = _connect(db)
@@ -205,7 +208,7 @@ def tracker_export(
 @tracker_app.command("report")
 def tracker_report(
     output: str = typer.Argument("reports/application-dashboard.html", help="Output path for the HTML dashboard"),
-    db: str = typer.Option(DEFAULT_DB, help="Path to SQLite database"),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
     open_browser: bool = typer.Option(False, "--open", help="Open the dashboard in your default browser"),
 ):
     """Generate a self-contained HTML dashboard from the tracker database."""
@@ -220,11 +223,8 @@ def tracker_report(
         print("[yellow]No applications tracked yet.[/yellow]")
     else:
         buckets = stats["by_bucket"]
-        print(
-            f"Total: {stats['total']} · Active: {buckets.get('Active', 0)} · "
-            f"Interview: {buckets.get('Interview', 0)} · Offer: {buckets.get('Offer', 0)} · "
-            f"Hired: {buckets.get('Hired', 0)} · Rejected/Closed: {buckets.get('Rejected/Closed', 0)}"
-        )
+        summary = " · ".join(f"{name}: {buckets.get(name, 0)}" for name in BUCKET_ORDER)
+        print(f"Total: {stats['total']} · {summary}")
         print(f"Funnel: {stats['funnel_pct']}% progressed past resume screen")
 
     if open_browser:

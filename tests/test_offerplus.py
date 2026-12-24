@@ -38,10 +38,12 @@ def client(mocker, monkeypatch):
 def test_run_then_save(client):
     host, feed = client
     result = runner.invoke(app, ["run", "--role", "newgrad"])
-    assert result.exit_code == 0 and "swelist save " + SELECTION in result.stdout
+    assert result.exit_code == 0
+    assert "swelist save " + SELECTION in result.stdout
     host.assert_not_called()
     saved = runner.invoke(app, ["save", SELECTION])
-    assert saved.exit_code == 0 and "savedJobId=" + ID in saved.stdout
+    assert saved.exit_code == 0
+    assert "savedJobId=" + ID in saved.stdout
     assert KEY not in saved.output
     assert "New-Grad-Positions" in feed.call_args.args[0]
     assert KEY not in str(feed.call_args_list)
@@ -75,7 +77,8 @@ def test_missing_key(client, monkeypatch):
     host, feed = client
     monkeypatch.delenv("OFFERPLUS_API_KEY")
     result = runner.invoke(app, ["save", SELECTION])
-    assert result.exit_code != 0 and "OFFERPLUS_API_KEY" in result.output
+    assert result.exit_code != 0
+    assert "OFFERPLUS_API_KEY" in result.output
     feed.assert_not_called()
     host.assert_not_called()
 
@@ -85,16 +88,19 @@ def test_no_redirect_or_token_leak(client, status):
     host, _ = client
     host.return_value.getresponse.return_value.status = status
     result = runner.invoke(app, ["save", "internship:" + ID])
-    assert result.exit_code != 0 and KEY not in result.output
+    assert result.exit_code != 0
+    assert KEY not in result.output
     assert "savedJobId=" not in result.output
     assert host.call_count == 1
     host.return_value.close.assert_called_once()
+
 
 def test_current_internship_feed_and_terms(client):
     host, feed = client
     feed.return_value.read.return_value = json.dumps([{**ITEM, "terms": ["Summer 2027"]}]).encode()
     result = runner.invoke(app, ["run", "--role", "internship"])
-    assert result.exit_code == 0 and "Terms: Summer 2027" in result.output
+    assert result.exit_code == 0
+    assert "Terms: Summer 2027" in result.output
     assert "swelist save internship:" + ID in result.output
     assert "Summer2027-Internships" in feed.call_args.args[0]
     host.assert_not_called()
@@ -103,6 +109,7 @@ def test_current_internship_feed_and_terms(client):
 def test_version_without_feed_or_key(client):
     host, feed = client
     result = runner.invoke(app, ["--version"])
-    assert result.exit_code == 0 and "swelist 0.1.11" in result.output
+    assert result.exit_code == 0
+    assert "swelist 0.1.11" in result.output
     host.assert_not_called()
     feed.assert_not_called()
