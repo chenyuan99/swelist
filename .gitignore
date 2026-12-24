@@ -41,6 +41,7 @@ ENV/
 coverage.xml
 htmlcov/
 .pytest_cache/
+.github/clawhub/node_modules/
 
 # Distribution
 dist/
