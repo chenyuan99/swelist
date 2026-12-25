@@ -7,7 +7,6 @@ Reads profile.md and renders a professional profile page as a single offline-fri
 import os
 from datetime import date
 from html import escape
-from pathlib import Path
 from typing import Optional
 
 
@@ -53,7 +52,8 @@ def parse_profile_md(profile_path: str) -> dict:
         if code_start != -1:
             code_end = content.find("```", code_start + 3)
             if code_end != -1:
-                result["resume"] = content[code_start + 3 : code_end].strip()
+                resume_start = code_start + 3
+                result["resume"] = content[resume_start:code_end].strip()
 
     # Extract Integrations section
     if "## Integrations" in content:
@@ -91,47 +91,28 @@ def _e(value: Optional[str]) -> str:
     return escape(value.strip())
 
 
+def _info_table(title: str, fields: dict, *, link_field: Optional[str] = None) -> str:
+    rows = []
+    for key, value in fields.items():
+        if not value or value == "—":
+            continue
+        cell = _e(value)
+        if key.lower() == link_field and value.startswith(("https://", "http://")):
+            cell += f' <a href="{escape(value)}" target="_blank">View</a>'
+        rows.append(f'<tr><td class="label">{escape(key)}</td><td>{cell}</td></tr>')
+
+    if not rows:
+        return ""
+    return (
+        f'<section class="card"><h2>{escape(title)}</h2>'
+        f'<table class="info-table">{"".join(rows)}</table></section>'
+    )
+
+
 def render_html(profile: dict) -> str:
     """Render profile data as self-contained HTML."""
     generated = date.today().isoformat()
-
-    personal = profile.get("personal", {})
-    career = profile.get("career", {})
     resume = profile.get("resume", "")
-    integrations = profile.get("integrations", {})
-
-    # Build personal info section
-    personal_html = ""
-    if personal:
-        rows = []
-        for key, value in personal.items():
-            if value and value != "—":
-                url = ""
-                if key.lower() == "linkedin url" and value.startswith("http"):
-                    url = f' <a href="{escape(value)}" target="_blank">View</a>'
-                rows.append(
-                    f'<tr><td class="label">{escape(key)}</td><td>{_e(value)}{url}</td></tr>'
-                )
-        if rows:
-            personal_html = (
-                '<section class="card"><h2>Personal Info</h2>'
-                '<table class="info-table">' + "".join(rows) + '</table></section>'
-            )
-
-    # Build career profile section
-    career_html = ""
-    if career:
-        rows = []
-        for key, value in career.items():
-            if value and value != "—":
-                rows.append(
-                    f'<tr><td class="label">{escape(key)}</td><td>{_e(value)}</td></tr>'
-                )
-        if rows:
-            career_html = (
-                '<section class="card"><h2>Career Profile</h2>'
-                '<table class="info-table">' + "".join(rows) + '</table></section>'
-            )
 
     # Build resume section
     resume_html = ""
@@ -143,23 +124,11 @@ def render_html(profile: dict) -> str:
 <p class="note">Showing first 500 characters. Full resume available in profile.md</p>
 </section>'''
 
-    # Build integrations section
-    integrations_html = ""
-    if integrations:
-        rows = []
-        for key, value in integrations.items():
-            if value and value != "—":
-                rows.append(
-                    f'<tr><td class="label">{escape(key)}</td><td>{_e(value)}</td></tr>'
-                )
-        if rows:
-            integrations_html = (
-                '<section class="card"><h2>Integrations</h2>'
-                '<table class="info-table">' + "".join(rows) + '</table></section>'
-            )
-
     body_content = (
-        personal_html + career_html + resume_html + integrations_html
+        _info_table("Personal Info", profile.get("personal", {}), link_field="linkedin url")
+        + _info_table("Career Profile", profile.get("career", {}))
+        + resume_html
+        + _info_table("Integrations", profile.get("integrations", {}))
     )
 
     if not body_content.strip():

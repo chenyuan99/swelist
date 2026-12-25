@@ -20,10 +20,10 @@ GLOBAL_FILES=(
 
 # Maps ClawHub folder name → Claude Code skill name when they differ.
 claude_skill_name() {
-  case "$1" in
+  local folder="$1"
+  case "$folder" in
     job-application-manager) echo "application-manager" ;;
-    interview-prep) echo "interview-prep" ;;
-    *) echo "$1" ;;
+    *) echo "$folder" ;;
   esac
 }
 
