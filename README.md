@@ -25,6 +25,25 @@ A CLI tool for job seekers to track tech internships and new-grad positions. Dat
 pip install swelist
 ```
 
+## Prepare for interviews with JobGPT
+
+Install the optional AI dependencies and set `OPENAI_API_KEY` through your secret manager.
+
+```bash
+pip install 'swelist[ai]'
+swelist jobgpt why-company Atlas --background "I build search tools"
+swelist jobgpt behavioral "Describe a difficult project" --resume resume.txt
+swelist jobgpt ask "How can I prepare for a recruiter call?" --copy
+```
+
+JobGPT sends your question and any supplied company or background details to OpenAI.
+With `--resume`, it sends only the first 2,000 characters of the UTF-8 text file.
+Review that excerpt for sensitive details before running the command. An unreadable
+resume stops the request. Command arguments may remain in shell history.
+
+Use `--copy` to copy the answer to your system clipboard. If the clipboard is
+unavailable, the answer remains visible in the terminal.
+
 ## Save a listing to OfferPlus
 
 Run `swelist run --role newgrad` or `swelist run --role internship`. Copy the full

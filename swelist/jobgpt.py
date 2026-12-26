@@ -1,5 +1,4 @@
 import os
-import subprocess
 from typing import Annotated, Optional
 
 import typer
@@ -12,6 +11,8 @@ jobgpt_app = typer.Typer(
     help="AI writing assistant for job applications.",
     no_args_is_help=True,
 )
+
+_RESUME_LIMIT = 2_000
 
 _SYSTEM_PROMPTS = {
     "why_company": (
@@ -27,8 +28,7 @@ _SYSTEM_PROMPTS = {
         "Keep the answer under 400 words."
     ),
     "general": (
-        "You are an expert career coach and job application strategist. "
-        "Provide clear, actionable, and tailored advice."
+        "You are an expert career coach and job application strategist. " "Provide clear, actionable, and tailored advice."
     ),
 }
 
@@ -40,9 +40,7 @@ _USER_TEMPLATES = {
         "that connects my background to what this company is known for."
     ),
     "behavioral": (
-        "Behavioral question: {question}\n\n"
-        "{resume_section}"
-        "Write a strong STAR-method answer for this question."
+        "Behavioral question: {question}\n\n" "{resume_section}" "Write a strong STAR-method answer for this question."
     ),
     "general": "{prompt}",
 }
@@ -50,48 +48,54 @@ _USER_TEMPLATES = {
 
 def _call_openai(system: str, user: str, model: str) -> str:
     try:
-        from openai import OpenAI
+        from openai import OpenAI, OpenAIError
     except ImportError:
-        print(
-            "[bold red]Error:[/bold red] openai package not installed. "
-            "Run: [cyan]pip install 'swelist[ai]'[/cyan]"
-        )
-        raise typer.Exit(1)
+        typer.echo("Install JobGPT with pip install 'swelist[ai]'.", err=True)
+        raise typer.Exit(1) from None
 
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
     if not api_key:
-        print(
-            "[bold red]Error:[/bold red] OPENAI_API_KEY environment variable not set.\n"
-            "Export it with: [cyan]export OPENAI_API_KEY=sk-...[/cyan]"
-        )
+        typer.echo("Set OPENAI_API_KEY before running JobGPT.", err=True)
         raise typer.Exit(1)
 
-    client = OpenAI(api_key=api_key)
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        max_tokens=600,
-    )
-    return response.choices[0].message.content.strip()
+    try:
+        with OpenAI(api_key=api_key) as client:
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+                max_tokens=600,
+            )
+    except OpenAIError:
+        typer.echo("OpenAI request failed. Check your API key, model and connection.", err=True)
+        raise typer.Exit(1) from None
+
+    content = response.choices[0].message.content if response.choices else None
+    if not content or not content.strip():
+        typer.echo("OpenAI returned no answer. Try rephrasing the question.", err=True)
+        raise typer.Exit(1)
+    return content.strip()
 
 
 def _render(title: str, content: str, copy: bool) -> None:
     print(Panel(Markdown(content), title=f"[bold]{title}[/bold]", border_style="cyan"))
-    if copy:
-        try:
-            proc = subprocess.run(
-                ["xclip", "-selection", "clipboard"],
-                input=content.encode(),
-                check=False,
-            )
-            if proc.returncode != 0:
-                subprocess.run(["pbcopy"], input=content.encode(), check=True)
-            print("[dim]Copied to clipboard.[/dim]")
-        except Exception:
-            print("[dim yellow]Could not copy to clipboard (install xclip or pbcopy).[/dim yellow]")
+    if not copy:
+        return
+
+    try:
+        import pyperclip
+    except ImportError:
+        typer.echo("Install 'swelist[ai]' to enable clipboard support.", err=True)
+        return
+
+    try:
+        pyperclip.copy(content)
+    except (pyperclip.PyperclipException, OSError):
+        typer.echo("Could not copy the answer. Check your system clipboard.", err=True)
+    else:
+        typer.echo("Copied to clipboard.")
 
 
 @jobgpt_app.command("why-company")
@@ -110,7 +114,9 @@ def why_company(
 @jobgpt_app.command("behavioral")
 def behavioral(
     question: Annotated[str, typer.Argument(help="Behavioral interview question")],
-    resume: Annotated[Optional[str], typer.Option(help="Path to resume text file")] = None,
+    resume: Annotated[
+        Optional[str], typer.Option(help=f"Send the first {_RESUME_LIMIT:,} characters of a UTF-8 resume file to OpenAI.")
+    ] = None,
     model: Annotated[str, typer.Option(help="OpenAI model")] = "gpt-4o",
     copy: Annotated[bool, typer.Option("--copy", help="Copy output to clipboard")] = False,
 ):
@@ -118,11 +124,11 @@ def behavioral(
     resume_section = ""
     if resume:
         try:
-            with open(resume) as f:
-                resume_section = f"Resume context:\n{f.read()}\n\n"
-        except OSError as e:
-            typer.echo(f"Could not read resume file: {e}", err=True)
-            raise typer.Exit(1)
+            with open(resume, encoding="utf-8") as f:
+                resume_section = f"Resume context:\n{f.read(_RESUME_LIMIT)}\n\n"
+        except (OSError, UnicodeError):
+            typer.echo("Could not read resume file. Check the path and UTF-8 encoding.", err=True)
+            raise typer.Exit(1) from None
 
     user = _USER_TEMPLATES["behavioral"].format(question=question, resume_section=resume_section)
     result = _call_openai(_SYSTEM_PROMPTS["behavioral"], user, model)

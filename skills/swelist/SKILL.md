@@ -550,7 +550,7 @@ jobgpt behavioral "Question here" [--resume path/to/resume.txt]
 
 **Options:**
 
--   `--resume`: Path to resume text file (optional)
+-   `--resume`: Send up to the first 2,000 characters of a UTF-8 resume file to OpenAI (optional)
 -   `--model`: OpenAI model to use (default: `gpt-4o`)
 -   `--copy`: Copy output to clipboard (flag)
 
@@ -609,15 +609,16 @@ jobgpt behavioral "Describe your biggest failure and how you learned from it" --
 ## Error Behavior
 
 -   Missing `OPENAI_API_KEY` environment variable produces clear error message
--   Invalid OpenAI model names produce API errors
--   Missing resume file produces OSError with clear message
--   Network issues may raise runtime errors
+-   Unreadable resumes stop the command before it contacts OpenAI
+-   OpenAI request failures and empty responses produce a short error and a nonzero exit code
+-   Clipboard failures leave the answer visible and produce a warning
 
 ------------------------------------------------------------------------
 
 ## Environment Requirements
 
 -   Python 3.8+
+-   Install the optional dependencies with `pip install 'swelist[ai]'`
 -   OpenAI API key (`OPENAI_API_KEY`)
 -   Internet access for API calls
 -   Supported on macOS, Linux, Windows
