@@ -10,7 +10,7 @@ setup(
         "rich",
     ],
     extras_require={
-        "ai": ["openai>=1.0.0"],
+        "ai": ["openai>=1.0.0", "pyperclip>=1.9.0"],
     },
     entry_points={
         "console_scripts": [
