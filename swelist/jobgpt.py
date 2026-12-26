@@ -28,7 +28,7 @@ _SYSTEM_PROMPTS = {
         "Keep the answer under 400 words."
     ),
     "general": (
-        "You are an expert career coach and job application strategist. " "Provide clear, actionable, and tailored advice."
+        "You are an expert career coach and job application strategist. Provide clear, actionable, and tailored advice."
     ),
 }
 
@@ -39,9 +39,7 @@ _USER_TEMPLATES = {
         "Write a compelling answer to 'Why do you want to work at {company}?' "
         "that connects my background to what this company is known for."
     ),
-    "behavioral": (
-        "Behavioral question: {question}\n\n" "{resume_section}" "Write a strong STAR-method answer for this question."
-    ),
+    "behavioral": ("Behavioral question: {question}\n\n{resume_section}Write a strong STAR-method answer for this question."),
     "general": "{prompt}",
 }
 
