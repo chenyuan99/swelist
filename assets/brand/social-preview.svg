@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Owl’ffer beside the swelist wordmark. Swelist · From the makers of OfferPlus">
+  <rect width="1280" height="640" fill="#101d41"/>
+  <clipPath id="tile"><rect x="112" y="144" width="352" height="352" rx="78"/></clipPath>
+  <image x="112" y="144" width="352" height="352" clip-path="url(#tile)" xlink:href="owlffer-portrait.png" href="owlffer-portrait.png"/>
+  <g font-family="'Helvetica Neue', Arial, sans-serif" fill="#ffffff">
+    <text x="528" y="318" font-size="132" font-weight="700" letter-spacing="-5">swelist</text>
+    <text x="532" y="388" font-size="34" fill="#dbe6ff">Find tech internships and new-grad jobs</text>
+    <text x="532" y="432" font-size="34" fill="#dbe6ff">from your terminal.</text>
+    <text x="532" y="508" font-size="28" font-weight="500" fill="#a9d6c5">Swelist · From the makers of OfferPlus</text>
+  </g>
+</svg>

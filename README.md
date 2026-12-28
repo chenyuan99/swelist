@@ -1,4 +1,8 @@
+<img src="https://raw.githubusercontent.com/chenyuan99/swelist/main/assets/brand/owlffer-portrait.png" alt="Owl’ffer, the OfferPlus owl on mint" width="150" height="150">
+
 # swelist
+
+Swelist · From the makers of [OfferPlus](https://www.offerplus.io/)
 
 [![CI](https://github.com/chenyuan99/swelist/actions/workflows/ci.yml/badge.svg)](https://github.com/chenyuan99/swelist/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/chenyuan99/swelist/branch/main/graph/badge.svg)](https://codecov.io/gh/chenyuan99/swelist)
@@ -244,6 +248,7 @@ This enables use cases like:
 
 ```
 Welcome to swelist.com
+Swelist · From the makers of OfferPlus
 Last updated: Sun Feb 23 13:03:45 2025
 Found 1227 tech internships from Summer2027-Internships
 Found 103 new-grad tech jobs from New-Grad-Positions

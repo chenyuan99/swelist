@@ -53,6 +53,7 @@ tests/                 pytest suite
 skills/                Claude Code skill files (see Skill System below)
   application-manager.md
   profile.md           shared user config (career email, Notion DB, Gmail labels)
+assets/brand/          Owl’ffer icon sources and exports (python assets/brand/render.py)
 install-skills.sh      syncs skills/ → ~/.claude/skills/ (see Skill System below)
 SKILLS.md              machine-readable CLI contract for automation agents
 README.md              user-facing documentation
