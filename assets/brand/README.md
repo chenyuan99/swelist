@@ -1,6 +1,6 @@
 # Owl’ffer for Swelist
 
-Swelist · From the makers of OfferPlus. Swelist uses Owl’ffer, the OfferPlus mascot, as its icon and avatar.
+Swelist · From the makers of OfferPlus. Swelist uses Owl’ffer, the OfferPlus mascot, as its icon and avatar. ClawHub shows its own category icons, so don't add a custom skill icon.
 
 The sources are copied unchanged from [chenyuan99/offerplus](https://github.com/chenyuan99/offerplus) at commit `64b9dc2` on `develop`:
 
@@ -18,9 +18,9 @@ The sources are copied unchanged from [chenyuan99/offerplus](https://github.com/
 | --- | --- | --- | --- |
 | `favicon-16.png`, `favicon-32.png`, `favicon-48.png`, `favicon.ico` | 16, 32, 48 | `owlffer.svg` | Browser tabs |
 | `apple-touch-icon.png` | 180 | `owlffer-maskable.svg` | iOS home screen |
-| `owlffer-512.png` | 512 | `owlffer-portrait.png` | Package and listing icons |
-| `owlffer-portrait.png` | 1024 | unchanged source | GitHub, ClawHub and other avatars |
-| `social-preview.png` | 1280 × 640 | `social-preview.svg` | GitHub social preview and Open Graph image |
+| `owlffer-512.png` | 512 | `owlffer-portrait.png` | General-purpose square icon |
+| `owlffer-portrait.png` | 1024 | unchanged source | README header and square avatar |
+| `social-preview.png` | 1280 × 640 | `social-preview.svg` | GitHub social preview (manual upload, under 1 MB) and Open Graph image |
 
 ## Guidelines
 
