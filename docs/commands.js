@@ -13,6 +13,15 @@ document.addEventListener('keydown', event => {
   }
 });
 
+// Chrome can restore the top on reload if the previous page had no #demo yet.
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+  globalThis.addEventListener('pageshow', () => {
+    requestAnimationFrame(() => {
+      if (location.hash === '#demo' && scrollY === 0) document.getElementById('demo').scrollIntoView();
+    });
+  }, { once: true });
+}
+
 // Keep the page usable without JavaScript or clipboard permission.
 for (const code of document.querySelectorAll('.command code')) {
   const button = document.createElement('button');

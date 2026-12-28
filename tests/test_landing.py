@@ -53,6 +53,13 @@ def test_brand_assets_are_served_and_match_their_sources():
     assert all(' alt="' in tag for tag in re.findall(r"<img [^>]+>", PAGE))
 
 
+@pytest.mark.parametrize("asset", ["site.css", "commands.js"])
+def test_landing_assets_change_url_when_contents_change(asset):
+    # A returning visitor can have a newer HTML page than the cached demo styles and script.
+    version = hashlib.sha256((ROOT / "docs" / asset).read_bytes()).hexdigest()[:12]
+    assert f'"./{asset}?v={version}"' in PAGE
+
+
 def test_demo_player_and_fallback_use_the_approved_video():
     assert 'href="#demo"' in PAGE
     (player,) = re.findall(r"<video\b[^>]*>", PAGE)
