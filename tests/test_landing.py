@@ -88,4 +88,4 @@ def test_readme_links_to_demo_and_reuses_poster():
     assert (ROOT / "docs/demo/which-resume.jpg").is_file()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert readme.count("](https://www.offerplus.io/swelist#demo)") == 2
-    assert "(https://www.offerplus.io/swelist/demo/which-resume.jpg)" in readme
+    assert "(https://yuanchen.io/swelist/demo/which-resume.jpg)" in readme

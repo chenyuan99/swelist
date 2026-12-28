@@ -16,7 +16,7 @@ A CLI tool for job seekers to track tech internships and new-grad positions. Dat
 
 See how Mina finds the exact PDF she sent so she can prepare for her interview.
 
-[![Watch the Swelist demo showing Mina’s interview invitation](https://www.offerplus.io/swelist/demo/which-resume.jpg)](https://www.offerplus.io/swelist#demo)
+[![Watch the Swelist demo showing Mina’s interview invitation](https://yuanchen.io/swelist/demo/which-resume.jpg)](https://www.offerplus.io/swelist#demo)
 
 ## Features
 
