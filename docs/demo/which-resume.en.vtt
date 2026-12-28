@@ -1,0 +1,95 @@
+WEBVTT
+
+1
+00:00:00.390 --> 00:00:03.960
+I got the interview, and then I thought,
+oh, wait.
+
+2
+00:00:04.420 --> 00:00:06.910
+Which résumé did I send them?
+
+3
+00:00:07.080 --> 00:00:08.900
+’Cause I had three.
+
+4
+00:00:09.490 --> 00:00:12.120
+They wanted to talk
+about my search project,
+
+5
+00:00:12.220 --> 00:00:14.740
+and my first draft just said,
+
+6
+00:00:14.930 --> 00:00:17.150
+“Improved search performance.”
+
+7
+00:00:17.380 --> 00:00:19.180
+Which could mean anything.
+
+8
+00:00:19.230 --> 00:00:20.980
+So I put the numbers in.
+
+9
+00:00:21.080 --> 00:00:24.710
+420 milliseconds down to 160.
+
+10
+00:00:25.480 --> 00:00:28.860
+I linked that version
+to the job in Swelist.
+
+11
+00:00:29.380 --> 00:00:31.710
+I hadn’t actually sent it yet.
+
+12
+00:00:32.690 --> 00:00:36.650
+Once I sent it,
+I saved a copy of the PDF
+
+13
+00:00:36.930 --> 00:00:38.780
+right there with the job.
+
+14
+00:00:39.320 --> 00:00:42.190
+Good thing, too,
+because by the next application
+
+15
+00:00:42.220 --> 00:00:44.830
+I’d already changed that line again.
+
+16
+00:00:45.420 --> 00:00:47.640
+So when that email came in,
+
+17
+00:00:47.810 --> 00:00:50.990
+I just looked up the company
+in my history.
+
+18
+00:00:51.390 --> 00:00:54.360
+I opened the exact file I’d sent them,
+
+19
+00:00:54.630 --> 00:00:57.020
+and there were the numbers.
+
+20
+00:00:57.970 --> 00:00:59.990
+So how’d I speed up search?
+
+21
+00:01:00.240 --> 00:01:03.060
+I cached repeat searches in Redis.
+
+22
+00:01:04.230 --> 00:01:07.270
+That I could talk about all day.
