@@ -4,12 +4,14 @@ setup(
     name="swelist",
     version="0.1.11",
     packages=find_packages(),
+    package_data={"swelist": ["vendor/*"]},
     include_package_data=True,
     install_requires=[
         "typer",
         "rich",
     ],
     extras_require={
+        "resume": ["rendercv[full]==2.8", "rendercv-fonts==0.5.1", "typst==0.15.2", "ruamel.yaml==0.19.1"],
         "ai": ["openai>=1.0.0", "pyperclip>=1.9.0"],
     },
     entry_points={

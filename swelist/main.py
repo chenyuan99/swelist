@@ -12,6 +12,7 @@ from rich import print
 from swelist.jobgpt import jobgpt_app
 from swelist.offerplus import available, listings, save
 from swelist.profile_cli import profile_app
+from swelist.resume import resume_app
 from swelist.tracker import tracker_app
 
 
@@ -31,6 +32,7 @@ app.command()(save)
 
 app.add_typer(jobgpt_app, name="jobgpt")
 app.add_typer(tracker_app, name="tracker")
+app.add_typer(resume_app, name="resume")
 app.add_typer(profile_app, name="profile")
 
 __version__ = "0.1.11"

@@ -1,0 +1,40 @@
+# Synthetic interoperability example
+cv:
+  name: Alex Example
+  location: Montréal, Canada
+  email: alex@example.com
+  website: https://example.com/
+  sections:
+    experience:
+      - company: Example Systems
+        position: Software Engineer
+        start_date: 2023-08
+        end_date: present
+        highlights:
+          - Built **reliable** tools for café teams.
+          - Maintained [open documentation](https://example.com/docs).
+    education:
+      - institution: Example College
+        area: Computer Science
+        degree: BS
+        start_date: 2019
+        end_date: 2023
+    community projects:
+      - name: Data Studio
+        date: 2024-02-29
+        highlights:
+          - Led workshops in Zürich and Bogotá.
+    skills:
+      - label: Languages
+        details: Python, Go, Rust
+design:
+  theme: classic
+  colors:
+    name: '#234567'
+  typography:
+    font_family: Source Sans 3
+locale:
+  language: english
+  present: Now
+settings:
+  current_date: '2026-01-15'
