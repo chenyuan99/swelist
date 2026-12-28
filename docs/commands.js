@@ -13,14 +13,17 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// Chrome can restore the top on reload if the previous page had no #demo yet.
-if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-  globalThis.addEventListener('pageshow', () => {
-    requestAnimationFrame(() => {
-      if (location.hash === '#demo' && scrollY === 0) document.getElementById('demo').scrollIntoView();
-    });
-  }, { once: true });
+// A reload can restore the top if Chrome cached a page without this section.
+function visitSection() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  menu.setAttribute('aria-expanded', String(target.id === 'sections'));
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView();
 }
+globalThis.addEventListener('pageshow', () => requestAnimationFrame(visitSection));
+globalThis.addEventListener('hashchange', visitSection);
 
 // Keep the page usable without JavaScript or clipboard permission.
 for (const code of document.querySelectorAll('.command code')) {

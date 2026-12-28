@@ -1,0 +1,15 @@
+Which résumé did I send?
+
+I got the interview, and then I thought, oh, wait. Which résumé did I send them? ’Cause I had three.
+
+They wanted to talk about my search project, and my first draft just said, “Improved search performance.” Which could mean anything.
+
+So I put the numbers in. 420 milliseconds down to 160.
+
+I linked that version to the job in Swelist. I hadn’t actually sent it yet. Once I sent it, I saved a copy of the PDF right there with the job.
+
+Good thing, too, because by the next application I’d already changed that line again.
+
+So when that email came in, I just looked up the company in my history. I opened the exact file I’d sent them, and there were the numbers.
+
+So how’d I speed up search? I cached repeat searches in Redis. That I could talk about all day.

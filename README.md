@@ -12,11 +12,11 @@ Swelist · From the makers of [OfferPlus](https://www.offerplus.io/)
 
 A CLI tool for job seekers to track tech internships and new-grad positions. Data is sourced from the [Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) repositories.
 
-**[Watch the demo — Which résumé did I send? (1:10)](https://yuanchen.io/swelist/#demo)**
+**[Watch the demo — Which résumé did I send? (1:10)](https://www.offerplus.io/swelist#demo)**
 
 See how Mina finds the exact PDF she sent so she can prepare for her interview.
 
-[![Watch the Swelist demo showing Mina’s interview invitation](https://yuanchen.io/swelist/demo/which-resume.jpg)](https://yuanchen.io/swelist/#demo)
+[![Watch the Swelist demo showing Mina’s interview invitation](https://www.offerplus.io/swelist/demo/which-resume.jpg)](https://www.offerplus.io/swelist#demo)
 
 ## Features
 

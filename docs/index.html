@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://www.offerplus.io/swelist">
+  <meta property="og:url" content="https://www.offerplus.io/swelist">
   <title>swelist — Find jobs in your terminal and save to OfferPlus</title>
   <meta name="description" content="Search internships and new-grad jobs from your terminal. Track applications locally or save a role to OfferPlus and tailor your resume with ResumeGPT.">
   <link rel="icon" href="./favicon.ico" sizes="48x48">
@@ -12,15 +15,20 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <meta property="og:title" content="swelist — Find jobs in your terminal">
   <meta property="og:description" content="Search internships and new-grad jobs from your terminal. Swelist · From the makers of OfferPlus.">
-  <meta property="og:image" content="https://yuanchen.io/swelist/social-preview.png">
+  <meta property="og:image" content="https://www.offerplus.io/swelist/social-preview.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Owl’ffer, the OfferPlus owl, beside the swelist wordmark">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="./site.css?v=69389d30aa80">
-  <script src="./commands.js?v=3ac4529d76c5" defer></script>
+  <link rel="stylesheet" href="./site.css?v=4efa1c5b40bb">
+  <script src="./commands.js?v=3813fae95b32" defer></script>
 </head>
 <body>
+<!-- Pages only -->
+<p class="wrap">Swelist has moved. <a href="https://www.offerplus.io/swelist">Open the guide on OfferPlus</a>.</p>
+<script src="./forward.js?v=be20149fff0a"></script>
+<!-- End Pages only -->
+<a class="skip" href="#top">Skip to guide</a>
 <header>
   <nav class="wrap">
     <a class="logo" href="#top"><img src="./owlffer.svg" alt="" width="36" height="36">swelist</a>
@@ -58,7 +66,7 @@
           <div class="command"><code>swelist run --role newgrad</code></div>
           <samp>Company: <b>Acme</b><br>Title: <b>Software Engineer, New Grad</b><br>locations: ['San Francisco, CA']<br>Link: https://example.com/jobs/123</samp>
           <samp class="save">Save: swelist save newgrad:acme-123</samp>
-          <p>Run the Save command from your own results to get links to <a href="https://www.offerplus.io/saved-jobs">Saved Jobs</a> and <a href="https://www.offerplus.io/resumegpt">ResumeGPT</a>.</p>
+          <p>Run the Save command from your own results to get links to <a href="https://www.offerplus.io/saved-jobs" target="_blank" rel="noopener noreferrer">Saved Jobs (sign-in required, new tab)</a> and <a href="https://www.offerplus.io/resumegpt" target="_blank" rel="noopener noreferrer">ResumeGPT (sign-in required, new tab)</a>.</p>
         </div>
       </div>
     </div>
@@ -67,7 +75,7 @@
   <ol class="journey wrap" aria-label="Job search workflow">
     <li><a href="#run">Discover</a></li>
     <li><a href="#offerplus">Save</a></li>
-    <li><a href="https://www.offerplus.io/resumegpt">Tailor resume</a></li>
+    <li><a href="https://www.offerplus.io/resumegpt" target="_blank" rel="noopener noreferrer">Tailor resume (sign-in required, new tab)</a></li>
     <li><a href="#apply">Apply</a></li>
     <li><a href="#tracker">Track</a></li>
     <li><a href="https://www.offerplus.io/interview">Practice</a></li>
@@ -77,11 +85,11 @@
     <div>
       <span class="eyebrow">Video demo · 1:10</span>
       <h2 id="demo-title">Which résumé did I send?</h2>
-      <p>Mina has three résumés and one interview invitation. Watch her find the exact PDF she sent in <a href="#resume">Swelist’s local history</a> and review the numbers behind her search project.</p>
-      <p class="note"><a href="./demo/which-resume.mp4">Open the video directly (MP4, 15 MB)</a></p>
+      <p id="demo-description">Mina has three résumés and one interview invitation. Watch her find the exact PDF she sent in <a href="#resume">Swelist’s local history</a> and review the numbers behind her search project.</p>
+      <p class="note"><a href="./demo/transcript.txt">Read the transcript</a> · <a href="./demo/which-resume.mp4">Open the video directly (MP4, 15 MB)</a></p>
     </div>
-    <video controls playsinline preload="none" poster="./demo/which-resume.jpg"
-           src="./demo/which-resume.mp4" aria-labelledby="demo-title">
+    <video tabindex="0" controls playsinline preload="none" poster="./demo/which-resume.jpg"
+           src="./demo/which-resume.mp4" aria-describedby="demo-description" aria-labelledby="demo-title">
       <track kind="captions" src="./demo/which-resume.en.vtt" srclang="en" label="English">
     </video>
   </section>
@@ -112,7 +120,7 @@
         <article>
           <span class="number">01</span>
           <h3>Connect your account</h3>
-          <p>Sign in to <a href="https://www.offerplus.io/profile">OfferPlus Profile</a> and create a personal key under <strong>Agent API Keys</strong>. Use your secret manager to set <code>OFFERPLUS_API_KEY</code> in your terminal environment.</p>
+          <p>Sign in to <a href="https://www.offerplus.io/profile" target="_blank" rel="noopener noreferrer">OfferPlus Profile (sign-in required, new tab)</a> and create a personal key under <strong>Agent API Keys</strong>. Use your secret manager to set <code>OFFERPLUS_API_KEY</code> in your terminal environment.</p>
           <p>This key also grants access to applications. Keep it private and revoke it in Profile when finished.</p>
         </article>
         <article>
@@ -126,8 +134,8 @@
         <article id="apply">
           <span class="number">03</span>
           <h3>Tailor, then apply</h3>
-          <p>Open <a href="https://www.offerplus.io/saved-jobs">Saved Jobs</a> or follow the <strong>Tailor resume</strong> link printed by the CLI. It opens <a href="https://www.offerplus.io/resumegpt">ResumeGPT</a> with your saved role.</p>
-          <p>Apply on the employer’s site yourself. Track your application on the <a href="https://www.offerplus.io/dashboard">dashboard</a> and <a href="https://www.offerplus.io/interview">practice for interviews</a>.</p>
+          <p>Open <a href="https://www.offerplus.io/saved-jobs" target="_blank" rel="noopener noreferrer">Saved Jobs (sign-in required, new tab)</a> or follow the <strong>Tailor resume</strong> link printed by the CLI. It opens <a href="https://www.offerplus.io/resumegpt" target="_blank" rel="noopener noreferrer">ResumeGPT (sign-in required, new tab)</a> with your saved role.</p>
+          <p>Apply on the employer’s site yourself. Track your application on the <a href="https://www.offerplus.io/dashboard" target="_blank" rel="noopener noreferrer">dashboard (sign-in required, new tab)</a> and <a href="https://www.offerplus.io/interview">practice for interviews</a>.</p>
         </article>
       </div>
       <p class="note">Only an explicit save sends the listing’s HTTPS link, company and job title to OfferPlus. Saving never submits an application or uploads your local tracker.</p>
@@ -180,7 +188,8 @@
     <div>
       <span class="eyebrow">swelist resume</span>
       <h2>Keep résumé versions offline</h2>
-      <p>Install <code>pip install 'swelist[resume]'</code> in a Python 3.12+ virtual environment. Use a self-contained RenderCV YAML file. Each name is immutable and each output needs a new path.</p>
+      <p>Install the résumé extra in a Python 3.12+ virtual environment. Use a self-contained RenderCV YAML file. Each name is immutable and each output needs a new path.</p>
+      <div class="command"><code>pip install 'swelist[resume]'</code></div>
       <p>Link a draft to a tracker entry or <a href="https://github.com/chenyuan99/swelist#track-the-file-you-actually-submitted">record a confirmed submission</a>. Everything stays in your local tracker.</p>
     </div>
     <div class="examples">
@@ -224,7 +233,7 @@
     </details>
     <details>
       <summary>What if I’m unsure whether a save worked?</summary>
-      <p>Check <a href="https://www.offerplus.io/saved-jobs">Saved Jobs</a> or retry the same command. OfferPlus counts saves and retries. It receives no search analytics.</p>
+      <p>Check <a href="https://www.offerplus.io/saved-jobs" target="_blank" rel="noopener noreferrer">Saved Jobs (sign-in required, new tab)</a> or retry the same command. OfferPlus counts saves and retries. It receives no search analytics.</p>
     </details>
     <details>
       <summary>Which Python versions are tested?</summary>
@@ -237,7 +246,7 @@
     <a class="logo" href="#top"><img src="./owlffer.svg" alt="" width="32" height="32">swelist</a>
     <small>Open source · MIT License<br>Swelist · From the makers of <a href="https://www.offerplus.io/">OfferPlus</a></small>
     <a href="#offerplus">Connect OfferPlus</a>
-    <a href="https://www.offerplus.io/saved-jobs">Saved Jobs ↗</a>
+    <a href="https://www.offerplus.io/saved-jobs" target="_blank" rel="noopener noreferrer">Saved Jobs ↗ (sign-in required, new tab)</a>
     <a href="https://pypi.org/project/swelist/">PyPI ↗</a>
     <a href="https://github.com/chenyuan99/swelist">GitHub ↗</a>
   </div>
