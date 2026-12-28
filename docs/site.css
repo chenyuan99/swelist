@@ -90,6 +90,18 @@ footer small { margin-right: auto; }
 .journey li:not(:last-child)::after { content: "→"; color: #617bae; }
 .journey a:hover { color: var(--blue); text-decoration: underline; }
 
+#demo {
+  grid-template-columns: 1fr 1.5fr;
+  border-bottom: 1px solid var(--line);
+}
+#demo video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--night);
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2rem #101d381a;
+}
+
 /* Reference sections */
 .examples h3 { margin-top: 1.4rem; font-size: 1rem; }
 .examples h3:first-child { margin-top: 0; }
@@ -129,7 +141,7 @@ summary { font-weight: 600; cursor: pointer; }
 summary:hover, summary::marker { color: var(--blue); }
 
 @media (max-width: 940px) {
-  .steps, .split { grid-template-columns: 1fr; }
+  .steps, .split, #demo { grid-template-columns: 1fr; }
   .wrap { max-width: 680px; }
   nav { flex-wrap: wrap; gap: 1rem; padding-block: .75rem; }
   nav .logo { margin: 0; }
