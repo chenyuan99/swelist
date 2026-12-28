@@ -158,8 +158,11 @@ pytest --co -q                  # list all test names without running
 
 ## Publishing
 
-Version lives in `setup.py` (`version=`). Bump it, then push a GitHub release —
-the `release.yml` workflow builds and uploads to PyPI automatically via trusted publisher.
+Keep the package version in `setup.py` and `swelist/main.py` in sync. Update
+the version test and release link in `docs/index.html`. Publishing a GitHub
+release (tag `vX.Y.Z`) triggers `.github/workflows/python-publish.yml`, which
+builds and checks the wheel and sdist, then publishes via PyPI trusted publishing.
+A push to main touching `skills/**` separately triggers ClawHub sync.
 
 ---
 

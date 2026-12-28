@@ -29,11 +29,12 @@ pip install swelist
 ## Version résumés offline
 
 Use Python 3.12+ in a virtual environment for native [RenderCV 2.8 YAML](https://github.com/rendercv/rendercv/blob/v2.8/schema.json).
-Install with `pip install 'swelist[resume]'` (from this checkout, `pip install '.[resume]'`).
+Run `python -m pip install --upgrade 'swelist[resume]>=0.1.12'` and check
+`swelist resume --help`. For older installations, see the [source install fallback](https://github.com/chenyuan99/swelist/blob/main/skills/swelist/SKILL.md#installation).
 After installation, all `swelist resume` commands work locally without a key, account or network.
 Nothing is uploaded, emailed or applied for. The separate `swelist save` and JobGPT commands keep their existing behavior.
 
-Start with your own `.yaml` or `.yml`, the [synthetic example](tests/fixtures/rendercv/rich.yml),
+Start with your own `.yaml` or `.yml`, the [synthetic example](https://github.com/chenyuan99/swelist/blob/main/tests/fixtures/rendercv/rich.yml),
 or create a starter with `swelist resume init --output cv.yaml`.
 
 ```bash
@@ -68,7 +69,8 @@ swelist resume link backend "Example — Developer" --company Example
 swelist resume record backend "Example — Developer" backend.pdf --company Example --date 2026-01-15
 swelist resume history --company Example --submissions
 swelist resume history --application "Example — Developer"
-swelist resume artifact 2 recovered.pdf  # replace 2 with the submission ID from history
+# Set submission_id to the matching submission row’s id before recovering.
+swelist resume artifact "$submission_id" recovered.pdf
 ```
 
 Use the exact local tracker name. A link is a plan. Recording a submission requires
@@ -203,7 +205,7 @@ The HTML file includes:
 - Resume preview
 - Integration settings
 
-Perfect for sharing with recruiters, colleagues, or keeping as an offline reference.
+Review the profile, résumé preview and integration settings before sharing a report.
 
 ### Agent Integration
 
@@ -214,7 +216,7 @@ import subprocess
 import json
 
 # Get job postings
-output = subprocess.run(['swelist', '--role', 'internship'], capture_output=True, text=True)
+output = subprocess.run(['swelist', 'run', '--role', 'internship'], capture_output=True, text=True)
 
 # Parse into structured JSON
 jobs = []

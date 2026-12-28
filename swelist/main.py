@@ -35,7 +35,7 @@ app.add_typer(tracker_app, name="tracker")
 app.add_typer(resume_app, name="resume")
 app.add_typer(profile_app, name="profile")
 
-__version__ = "0.1.11"
+__version__ = "0.1.12"
 
 
 @app.callback(invoke_without_command=True, no_args_is_help=True)

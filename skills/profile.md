@@ -30,13 +30,15 @@ file when the user provides new information.
 
 ## Resume
 
-Paste resume text here, or provide a file path:
+For [local résumé versions](https://github.com/chenyuan99/swelist/blob/main/skills/swelist/SKILL.md#local-r%C3%A9sum%C3%A9-versions),
+prefer an optional file path or saved version name in your private profile.
+The CLI does not read these fields. Pass the same SQLite path to both command groups.
 
-**File path:** _(e.g. `./resume.pdf` or `./resume.txt`)_
+- **File path:** _(e.g. `./cv.yaml` or `./resume.pdf`)_
+- **Saved version:** _(e.g. `tailored`, verified with `swelist resume list`)_
 
-```
-[paste resume text here]
-```
+Keep submitted files and history in the local database. If you add text for
+other skills in a fenced block here, profile reports can show the first 500 characters.
 
 ---
 
@@ -74,6 +76,7 @@ Which sections each skill uses — so you know what to fill in:
 
 | Skill | Sections needed |
 |---|---|
+| `swelist resume` | Resume (optional), Integrations → Tracker Backend (SQLite DB path) |
 | `application-manager` | Integrations (Tracker Backend + Gmail + Notion or SQLite), Personal Info (career email) |
 | `html-report` | Integrations (Tracker Backend — requires SQLite) |
 | `resume-tailor` | Personal Info, Career Profile, Resume |
