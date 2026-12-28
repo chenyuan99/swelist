@@ -5,7 +5,7 @@ import urllib.request
 import pytest
 from typer.testing import CliRunner
 
-from swelist.main import app, filter_by_location, get_internship_count, get_newgrad_count
+from swelist.main import app, filter_by_location, get_internship_count, get_newgrad_count, print_welcome_message
 
 runner = CliRunner()
 
@@ -111,3 +111,21 @@ def test_run_with_locations(mocker):
     assert result.exit_code == 0
     assert "Location: New York, NY" in result.stdout
     assert "locations: ['New York, NY', 'Remote']" in result.stdout
+
+
+BRAND_LINE = "Swelist · From the makers of OfferPlus"
+
+
+def test_branding_line_is_left_out_of_piped_output(mocker):
+    mocker.patch("swelist.main.listings", return_value=[])
+    result = runner.invoke(app, ["run"])
+    assert result.exit_code == 0
+    assert "Welcome to swelist.com" in result.output
+    assert BRAND_LINE not in result.output
+
+
+def test_branding_line_shows_in_an_interactive_terminal(mocker, capsys):
+    mocker.patch("swelist.main.listings", return_value=[])
+    mocker.patch("sys.stdout.isatty", return_value=True)
+    print_welcome_message()
+    assert BRAND_LINE in capsys.readouterr().out
