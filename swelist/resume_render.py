@@ -79,12 +79,16 @@ def _check_text(value, path=()):
         for item in value:
             _check_text(item, path)
     elif isinstance(value, str):
-        if path[:2] == ("design", "colors") and re.fullmatch(r"#[0-9a-fA-F]{3,8}", value):
-            return
-        if re.search(r'[#"\\]|!\[|\$\$|&(?:quot|lbrack|rbrack|num);', value, re.I):
-            raise ValueError("Remove Typst, images, math, literal double quotes, backslashes and # outside hex colors.")
-        if re.search(r"[\[\]]", LINK.sub("", value)):
-            raise ValueError("Use brackets only in inline HTTP(S), mailto or tel links.")
+        _check_scalar(value, path)
+
+
+def _check_scalar(value, path):
+    if path[:2] == ("design", "colors") and re.fullmatch(r"#[0-9a-fA-F]{3,8}", value):
+        return
+    if re.search(r'[#"\\]|!\[|\$\$|&(?:quot|lbrack|rbrack|num);', value, re.I):
+        raise ValueError("Remove Typst, images, math, literal double quotes, backslashes and # outside hex colors.")
+    if re.search(r"[\[\]]", LINK.sub("", value)):
+        raise ValueError("Use brackets only in inline HTTP(S), mailto or tel links.")
 
 
 def _mapping(value):

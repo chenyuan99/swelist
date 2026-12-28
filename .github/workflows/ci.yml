@@ -56,7 +56,11 @@ jobs:
     - name: Render with the installed wheel outside the checkout
       if: matrix.python-version == '3.12'
       run: |
-        python -m pip install --no-deps dist/*.whl
+        # Install exactly the local build without a resolver or network access.
+        wheel=$(realpath dist/*.whl)
+        digest=$(sha256sum "$wheel" | cut -d' ' -f1)
+        printf '%s --hash=sha256:%s\n' "$wheel" "$digest" > "$RUNNER_TEMP/wheel.txt"
+        python -m pip install --only-binary :all: --require-hashes --no-index --no-deps -r "$RUNNER_TEMP/wheel.txt"
         cd "$RUNNER_TEMP"
         export HOME="$(mktemp -d)"
         swelist resume import sample "$GITHUB_WORKSPACE/tests/fixtures/rendercv/rich.yml"

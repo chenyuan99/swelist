@@ -86,7 +86,8 @@ def test_exact_snapshots_no_conversion_or_clobber(cli, ext, content):
     assert copy.read_bytes() == content
     cli("render", "original", "new.pdf", fail=True)
     cli("restore", "original", "fake.yml", fail=True)
-    assert not Path("new.pdf").exists() and not Path("fake.yml").exists()
+    assert not Path("new.pdf").exists()
+    assert not Path("fake.yml").exists()
     assert [json.loads(line)["version"] for line in cli("list").splitlines()] == ["next", "original"]
 
 
@@ -113,7 +114,8 @@ def test_submission_requires_matching_version_file_date_and_application(cli):
     assert json.loads(cli("history", "--version", "A"))["kind"] == "link"
     event = json.loads(cli("history", "--company", "CAFÉ LABS", "--submissions"))
     assert (event["kind"], event["version"], event["submitted_on"]) == ("submission", "B", WHEN[-1])
-    assert event["filename"] == "draft.txt" and event["application"] == APPLICATION
+    assert event["filename"] == "draft.txt"
+    assert event["application"] == APPLICATION
     cli("artifact", event["id"], "actual.txt")
     assert Path("actual.txt").read_bytes() == b"changed"
     with sqlite3.connect("tracker.db") as conn:
@@ -172,8 +174,10 @@ def test_renderer_isolation_timeout_and_incomplete_output(cli, monkeypatch):
     monkeypatch.setenv("UNRELATED_SECRET", "hidden")
 
     def simulate(argv, cwd, env, **kwargs):
-        assert "-I" in argv and argv[-1] == "--quiet"
-        assert "UNRELATED_SECRET" not in env and Path(env["HOME"]) == cwd
+        assert "-I" in argv
+        assert argv[-1] == "--quiet"
+        assert "UNRELATED_SECRET" not in env
+        assert Path(env["HOME"]) == cwd
         assert (cwd / "input.yaml").read_bytes() == (FIXTURES / "simple.yaml").read_bytes()
         assert list(cwd.rglob("version_check.json"))
         assert list(cwd.rglob("fontawesome/0.6.0/lib.typ"))
@@ -186,7 +190,8 @@ def test_renderer_isolation_timeout_and_incomplete_output(cli, monkeypatch):
     monkeypatch.setattr(subprocess, "run", simulate)
     for _ in range(2):
         cli("save", "test", FIXTURES / "simple.yaml", fail=True)
-    assert len(set(calls)) == 2 and not any(folder.exists() for folder in calls)
+    assert len(set(calls)) == 2
+    assert not any(folder.exists() for folder in calls)
     assert not cli("list")
 
 
@@ -194,7 +199,8 @@ def test_renderer_isolation_timeout_and_incomplete_output(cli, monkeypatch):
 def test_real_validation_and_simple_render(cli):
     for name in ["invalid-schema.yaml", "invalid-yaml.yaml"]:
         error = cli("import", "invalid", FIXTURES / name, fail=True)
-        assert "Alex Example" not in error and "broken" not in error
+        assert "Alex Example" not in error
+        assert "broken" not in error
     Path("schema.yml").write_text("cv: {name: Example, email: invalid-email}")
     assert "schema" in cli("save", "invalid", "schema.yml", fail=True)
     assert not cli("list")
