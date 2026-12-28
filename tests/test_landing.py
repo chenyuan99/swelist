@@ -41,3 +41,12 @@ def test_copyable_command_parses(example):
     # Parse options and required arguments without running the subcommand.
     with command.make_context(command.name, args) as context:
         assert not context.args
+
+
+def test_brand_assets_are_served_and_match_their_sources():
+    root = Path(__file__).parents[1]
+    for name in ("owlffer.svg", "favicon.ico", "favicon-16.png", "favicon-32.png",
+                 "apple-touch-icon.png", "social-preview.png"):
+        assert f"{name}\"" in PAGE
+        assert (root / "docs" / name).read_bytes() == (root / "assets/brand" / name).read_bytes()
+    assert all(' alt="' in tag for tag in re.findall(r"<img [^>]+>", PAGE))

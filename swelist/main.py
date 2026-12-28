@@ -83,6 +83,9 @@ def print_welcome_message():
     newgrad_count = get_newgrad_count()
 
     print("[bold]Welcome to swelist.com[/bold]")
+    if sys.stdout.isatty():
+        # Branding is for people only. Scripts and agents parse piped output.
+        print("Swelist · From the makers of OfferPlus")
     print(f"Last updated: {current_time}")
     print(f"Found {internship_count} tech internships from Summer2027-Internships")
     print(f"Found {newgrad_count} new-grad tech jobs from New-Grad-Positions")

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="512" height="512" role="img" aria-label="Owl’ffer">
+  <g fill="#861f41">
+    <rect width="1000" height="1000" fill="#a9d6c5"/>
+    <g transform="translate(500 510) rotate(-5) scale(0.87)">
+      <path d="M-202 -343 Q0 -390 202 -343 C329 -482 435 -367 376 -204 C440 -121 457 10 446 161 Q434 330 365 660 H-365 Q-434 330 -446 161 C-457 10 -440 -121 -376 -204 C-435 -367 -329 -482 -202 -343Z"/>
+      <circle cx="-156" r="234" fill="#fff1ce"/>
+      <circle cx="156" r="234" fill="#fff1ce"/>
+      <circle cx="-157" cy="8" r="56"/>
+      <circle cx="157" cy="8" r="56"/>
+      <path transform="scale(1.35)" d="M0 26 C38 26 47 32 32 58 Q12 90 0 90 Q-13 90 -32 58 C-47 32 -38 26 0 26Z"/>
+    </g>
+  </g>
+</svg>
