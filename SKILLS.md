@@ -109,7 +109,7 @@ Controls recency filtering.
 Example:
 
 ``` bash
-swelist --timeframe lastweek
+swelist run --timeframe lastweek
 ```
 
 ------------------------------------------------------------------------
@@ -126,13 +126,13 @@ Filters job postings by geographic location.
 Example:
 
 ``` bash
-swelist --location Toronto
-swelist --location "Boston, New York, Remote"
+swelist run --location Toronto
+swelist run --location "Boston, New York, Remote"
 ```
 
 ------------------------------------------------------------------------
 
-## Output Contract
+## Output Contract for `swelist run`
 
 -   Output is written to **STDOUT**
 -   Format is **human- and agent-readable plain text**
@@ -156,12 +156,11 @@ Example:
 
 ------------------------------------------------------------------------
 
-## Execution Guarantees
+## Execution Guarantees for `swelist run`
 
 -   No side effects
 -   No persistent storage
 -   Safe for repeated execution
--   Deterministic given identical upstream data
 -   No authentication required
 
 ------------------------------------------------------------------------
@@ -174,9 +173,9 @@ Example:
 
 ------------------------------------------------------------------------
 
-## Environment Requirements
+## Environment Requirements for `swelist run`
 
--   Python 3.8+
+-   Tested with Python 3.9–3.12
 -   Internet access
 -   Supported on macOS, Linux, Windows
 
@@ -193,7 +192,7 @@ Example:
 
 ------------------------------------------------------------------------
 
-## Known Limitations
+## Known Limitations for `swelist run`
 
 -   No built‑in alerting
 -   No local caching
@@ -202,7 +201,7 @@ Example:
 
 ------------------------------------------------------------------------
 
-## Safety & Compliance
+## Safety & Compliance for `swelist run`
 
 -   Uses only public data
 -   No user tracking
@@ -218,40 +217,27 @@ stable within a major version.
 
 ------------------------------------------------------------------------
 
-------------------------------------------------------------------------
-
 ## Local résumé versions
 
-Use this group for local résumé snapshots, native RenderCV YAML, PDFs and
-submission history. It works offline and never applies or sends data. Use
-Python 3.12+ and `pip install 'swelist[resume]'` for YAML import, save and render.
-The base install supports ordinary .txt, .md, .pdf and .docx snapshots without conversion.
-Append `--db PATH` to each subcommand to select the same local database as tracker.
+Check `swelist resume --help` before use. Follow the
+[Swelist skill](https://github.com/chenyuan99/swelist/blob/main/skills/swelist/SKILL.md#local-r%C3%A9sum%C3%A9-versions)
+for the tested workflow and installation fallback. The base install stores
+TXT, Markdown, PDF and DOCX snapshots. Native RenderCV YAML needs Python
+3.12+ and the `resume` extra. Use the same local `--db PATH` for all commands.
 
-```bash
-swelist resume init
-swelist resume import base cv.yaml
-swelist resume restore base draft.yml
-# Edit draft.yml locally before saving the new version.
-swelist resume save tailored draft.yml
-swelist resume list
-swelist resume diff base tailored
-swelist resume export tailored portable.yaml
-swelist resume render tailored tailored.pdf
-swelist resume link tailored "Example — Developer" --company Example
-swelist resume record tailored "Example — Developer" tailored.pdf --company Example --date 2026-01-15
-swelist resume history --company Example --submissions
-swelist resume artifact 2 recovered.pdf
-```
+- `swelist resume save VERSION FILE` creates an immutable snapshot. Use
+  `list`, `diff`, `restore` and `export` to inspect and recover versions.
+- `swelist resume link VERSION APPLICATION --company COMPANY` is a plan.
+  Use the exact existing tracker name. Rendering and linking never apply.
+- Only after user confirmation, run `swelist resume record VERSION APPLICATION FILE --company COMPANY --date YYYY-MM-DD`
+  with the actual date and exact file. Select the matching submission ID from
+  `swelist resume history --company COMPANY --submissions` and run
+  `swelist resume artifact ID NEW_PATH` for the original bytes.
 
-Use a fresh name for each version and a new path for every output. Keep YAML
-self-contained with built-in themes and no external assets or auxiliary files.
-Output settings stay in the source and are ignored when rendering.
-Use the exact existing tracker application name. A link never confirms a submission.
-Only record a submission when the user confirms the employer, actual date and exact
-file. Use the original or an archived render from that version. Never infer these
-facts from status. List and history emit JSON lines. Use the submission ID returned
-in history for artifact recovery. Keep files, diffs and local database contents private.
+List and history emit JSON lines. Keep files, diffs, history and the
+unencrypted SQLite database private. This workflow runs offline.
+
+------------------------------------------------------------------------
 
 # jobgpt
 
@@ -289,7 +275,7 @@ guidance
 Ask any career or job-search question.
 
 ``` bash
-jobgpt ask "Your question here"
+swelist jobgpt ask "Your question here"
 ```
 
 **Parameters:**
@@ -304,8 +290,8 @@ jobgpt ask "Your question here"
 **Example:**
 
 ``` bash
-jobgpt ask "What should I focus on in my first internship?"
-jobgpt ask "How do I negotiate salary?" --copy
+swelist jobgpt ask "What should I focus on in my first internship?"
+swelist jobgpt ask "How do I negotiate salary?" --copy
 ```
 
 ------------------------------------------------------------------------
@@ -315,7 +301,7 @@ jobgpt ask "How do I negotiate salary?" --copy
 Generate a compelling answer to "Why do you want to work at [Company]?"
 
 ``` bash
-jobgpt why-company "Company Name" --background "Your background"
+swelist jobgpt why-company "Company Name" --background "Your background"
 ```
 
 **Parameters:**
@@ -331,8 +317,8 @@ jobgpt why-company "Company Name" --background "Your background"
 **Example:**
 
 ``` bash
-jobgpt why-company "Google" --background "Software Engineering student with Python and web development experience"
-jobgpt why-company "Meta" --background "Full-stack developer with React and Node.js expertise" --copy
+swelist jobgpt why-company "Example" --background "I build Python tools"
+swelist jobgpt why-company "Example" --background "I build payments APIs" --copy
 ```
 
 ------------------------------------------------------------------------
@@ -342,7 +328,7 @@ jobgpt why-company "Meta" --background "Full-stack developer with React and Node
 Generate a STAR-format answer to a behavioral interview question.
 
 ``` bash
-jobgpt behavioral "Question here" [--resume path/to/resume.txt]
+swelist jobgpt behavioral "Question here" [--resume path/to/resume.txt]
 ```
 
 **Parameters:**
@@ -358,8 +344,8 @@ jobgpt behavioral "Question here" [--resume path/to/resume.txt]
 **Example:**
 
 ``` bash
-jobgpt behavioral "Tell me about a time you dealt with conflict on a team"
-jobgpt behavioral "Describe your biggest failure and how you learned from it" --resume resume.txt --copy
+swelist jobgpt behavioral "Tell me about a time you dealt with conflict on a team"
+swelist jobgpt behavioral "Describe your biggest failure and how you learned from it" --resume resume.txt --copy
 ```
 
 ------------------------------------------------------------------------
@@ -378,7 +364,6 @@ jobgpt behavioral "Describe your biggest failure and how you learned from it" --
 -   Requires OpenAI API key (set via `OPENAI_API_KEY` environment variable)
 -   No persistent storage
 -   Safe for repeated execution
--   Deterministic given identical input (within model capabilities)
 
 ------------------------------------------------------------------------
 
@@ -393,7 +378,7 @@ jobgpt behavioral "Describe your biggest failure and how you learned from it" --
 
 ## Environment Requirements
 
--   Python 3.8+
+-   Tested with Python 3.9–3.12
 -   Install the optional dependencies with `pip install 'swelist[ai]'`
 -   OpenAI API key (`OPENAI_API_KEY`)
 -   Internet access for API calls

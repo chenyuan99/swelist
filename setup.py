@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="swelist",
-    version="0.1.11",
+    version="0.1.12",
     packages=find_packages(),
     package_data={"swelist.vendor": ["*.tar.gz", "*-LICENSE", "README.md"]},
     include_package_data=True,

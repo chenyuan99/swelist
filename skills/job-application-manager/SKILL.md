@@ -111,8 +111,7 @@ Resolve these fields before continuing (collect from user + write back to `profi
 
 3. **If sqlite** — resolve `Integrations > Tracker Backend > SQLite DB path`
    - Default: `~/.offerplus/applications.db`
-   - On first use, initialize the DB: `swelist tracker init --db <path>`
-     Or directly: `sqlite3 <path> "CREATE TABLE IF NOT EXISTS applications (name TEXT PRIMARY KEY, status TEXT NOT NULL, job_id TEXT, applied_on TEXT, notes TEXT, updated_at TEXT DEFAULT (datetime('now')));"`
+   - On first use, run `swelist tracker init --db "$DB_PATH"` with the resolved path.
 
 4. **Gmail label IDs** — `Integrations > Gmail Labels` table
    - If missing: run `mcp__claude_ai_Gmail__list_labels`, show the list, ask the user
@@ -303,7 +302,13 @@ Expected schema (updated pipeline schema):
 
 _(skip if tracker_backend is notion)_
 
-**Current (v0.5.0) schema:**
+The CLI creates a basic `applications` table. This skill adds columns for mail sync.
+Preserve the existing table, its application names and any `resume_*` tables.
+For [local résumé history](https://github.com/chenyuan99/swelist/blob/main/skills/swelist/SKILL.md#local-r%C3%A9sum%C3%A9-versions),
+use the same `--db` and the exact tracker name. Never infer a submitted file
+from an email, status, ATS link or résumé plan. Never copy résumé contents into Gmail or Notion.
+
+**Extended schema for this skill:**
 
 ```sql
 CREATE TABLE IF NOT EXISTS applications (
@@ -322,7 +327,7 @@ CREATE TABLE IF NOT EXISTS applications (
 );
 ```
 
-**Migration from v0.2.x** (run once if the DB already exists):
+**Additional columns for an existing tracker** (add only missing columns)
 
 ```sql
 ALTER TABLE applications ADD COLUMN company        TEXT;
@@ -333,10 +338,8 @@ ALTER TABLE applications ADD COLUMN link           TEXT;
 ALTER TABLE applications ADD COLUMN tags           TEXT;
 ```
 
-Run via: `sqlite3 <DB_PATH> < migration.sql`
-Or inline: `sqlite3 ~/.offerplus/applications.db "ALTER TABLE applications ADD COLUMN last_touch TEXT; ..."`
-
-At Step 0, check whether `last_touch` column exists (`PRAGMA table_info(applications)`) and run the migration automatically if not.
+Inspect `PRAGMA table_info(applications)` first. Run only the statements for
+missing columns in the resolved database. Résumé commands require no manual migration.
 
 ---
 
@@ -350,8 +353,7 @@ STEP 0  Load profile
   IF tracker_backend == "notion":  resolve NOTION_DB_ID, COLLECTION_URL
   IF tracker_backend == "sqlite":
     resolve DB_PATH; run init if DB does not exist
-    check PRAGMA table_info(applications) for last_touch column
-    IF missing: run migration SQL (see Config: SQLite Schema)
+    inspect PRAGMA table_info(applications) and add only missing sync columns
   IF any required field blank: collect from user → write to profile.md → continue
   IF company given AND not in label table:
     run list_labels → confirm with user → append to profile.md label table
@@ -440,6 +442,9 @@ STEP 4  Apply changes
               Tags (merge with any already on page; add new confirmed ones only)
 
   IF tracker_backend == "sqlite":
+    Update tracker data only. Never run resume record during sync.
+    For a user-requested file lookup, use the exact matched application name:
+      swelist resume history --application "$name" --submissions --db "$DB_PATH"
     FOR each create:
       sqlite3 DB_PATH "INSERT OR IGNORE INTO applications
         (name,status,company,job_id,applied_on,last_touch,interview_date,next_action,link,tags)
@@ -666,43 +671,31 @@ Examples:
 }
 ```
 
-### SQLite — Create
+### SQLite — CLI examples
+
+Set `DB_PATH` to the resolved SQLite path first. The tracker CLI accepts
+`Not started`, `In progress`, `Rejected` and `Done`. The more detailed
+email pipeline stages belong to the sync workflow.
+
 ```bash
-swelist tracker add "Amazon — SDE, AWS" \
-  --status "Applied / Received" \
-  --job-id 10414382 \
-  --applied-on 2026-05-17 \
-  --db <DB_PATH>
+swelist tracker add "Example — Developer" --status "In progress" --applied-on 2026-01-15 --db "$DB_PATH"
+swelist tracker update "Example — Developer" --status "In progress" --notes "Interview scheduled" --db "$DB_PATH"
+swelist tracker get "Example — Developer" --db "$DB_PATH"
+swelist tracker list --db "$DB_PATH"
+swelist tracker export --format json --db "$DB_PATH"
 ```
 
-### SQLite — Update
-```bash
-swelist tracker update "Amazon — SDE, AWS" \
-  --status "Interviewing" \
-  --db <DB_PATH>
-```
-
-### SQLite — Search (dedup)
-```bash
-swelist tracker get "Amazon — SDE, AWS" --db <DB_PATH>
-# Returns JSON object if found, null if not found. Exit code 1 when not found.
-```
-
-### SQLite — List all
-```bash
-swelist tracker list --db <DB_PATH>
-swelist tracker export --format json --db <DB_PATH>
-```
+`get` returns a JSON object on success or `null` with exit code 1 for a missing name.
 
 ### SQLite — Funnel summary query
 ```bash
-sqlite3 ~/.offerplus/applications.db \
+sqlite3 "$DB_PATH" \
   "SELECT status, COUNT(*) AS n FROM applications GROUP BY status ORDER BY n DESC;"
 ```
 
-### SQLite — Staleness query
+### SQLite — Staleness query (extended schema only)
 ```bash
-sqlite3 ~/.offerplus/applications.db \
+sqlite3 "$DB_PATH" \
   "SELECT name, status, COALESCE(last_touch, updated_at) AS last_activity
    FROM applications
    WHERE status NOT IN ('Rejected','Withdrawn','Offer')
@@ -788,7 +781,7 @@ Errors:
 | Page name collision (same company, same title, different role) | Add disambiguator: `Amazon — SDE, AWS (Job ID 12345)` |
 | Notion DB ID or schema unknown | Fetch database URL with `notion-fetch` to inspect schema first |
 | Notion DB uses old 4-status schema | Map pipeline status to old values (see Config: Notion Database), notify user to upgrade |
-| SQLite DB does not exist | Run `swelist tracker init` or the CREATE TABLE statement before Step 3 |
+| SQLite DB does not exist | Run `swelist tracker init --db "$DB_PATH"` before Step 3 |
 | SQLite DB path missing from profile.md | Use default `~/.offerplus/applications.db`; confirm with user |
 | Status would move backwards (e.g. Interviewing → Applied) | Keep existing status; only update Last touch date |
 | Key contacts not extractable from thread | Omit key contacts section; do not hallucinate names or emails |
@@ -796,7 +789,7 @@ Errors:
 | Interview date ambiguous (e.g. "sometime next week") | Set interview_date to null; note ambiguity in conversation notes |
 | Interview date already in the past | Still write it to the page; do not create a calendar event for past dates |
 | Google Calendar MCP not connected | Skip calendar event creation; note it in the report |
-| SQLite DB exists but missing new columns (v0.2.x) | Run migration SQL automatically at Step 0 before proceeding |
+| SQLite DB lacks sync columns | Add only missing columns at Step 0. Preserve all existing data. |
 | Staleness check finds 0 stale rows | Omit the stale section from the report entirely |
 | next_action already "Follow up" | Skip staleness update for that row; it's already flagged |
 | ATS URL found but already saved in Link property | Do not overwrite existing value; preserve what was there |
