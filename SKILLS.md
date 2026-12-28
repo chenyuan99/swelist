@@ -35,7 +35,7 @@ and automation systems.
 -   **Type:** Command-Line Interface (CLI)
 -   **Language:** Python
 -   **Distribution:** PyPI
--   **Execution Model:** Stateless, read-only
+-   **Execution Model:** Stateless listing search and local SQLite storage for tracker and résumé commands.
 
 ------------------------------------------------------------------------
 
@@ -70,10 +70,10 @@ pip install swelist
 ## Invocation Contract
 
 ``` bash
-swelist [--role ROLE] [--timeframe TIMEFRAME] [--location LOCATION]
+swelist run [--role ROLE] [--timeframe TIMEFRAME] [--location LOCATION]
 ```
 
-The tool accepts only CLI flags. No stdin is consumed.
+Listing search accepts CLI flags. No stdin is consumed.
 
 ------------------------------------------------------------------------
 
@@ -91,7 +91,7 @@ Controls which category of jobs to retrieve.
 Example:
 
 ``` bash
-swelist --role newgrad
+swelist run --role newgrad
 ```
 
 ------------------------------------------------------------------------
@@ -219,6 +219,39 @@ stable within a major version.
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
+
+## Local résumé versions
+
+Use this group for local résumé snapshots, native RenderCV YAML, PDFs and
+submission history. It works offline and never applies or sends data. Use
+Python 3.12+ and `pip install 'swelist[resume]'` for YAML import, save and render.
+The base install supports ordinary .txt, .md, .pdf and .docx snapshots without conversion.
+Append `--db PATH` to each subcommand to select the same local database as tracker.
+
+```bash
+swelist resume init
+swelist resume import base cv.yaml
+swelist resume restore base draft.yml
+# Edit draft.yml locally before saving the new version.
+swelist resume save tailored draft.yml
+swelist resume list
+swelist resume diff base tailored
+swelist resume export tailored portable.yaml
+swelist resume render tailored tailored.pdf
+swelist resume link tailored "Example — Developer" --company Example
+swelist resume record tailored "Example — Developer" tailored.pdf --company Example --date 2026-01-15
+swelist resume history --company Example --submissions
+swelist resume artifact 2 recovered.pdf
+```
+
+Use a fresh name for each version and a new path for every output. Keep YAML
+self-contained with built-in themes and no external assets or auxiliary files.
+Output settings stay in the source and are ignored when rendering.
+Use the exact existing tracker application name. A link never confirms a submission.
+Only record a submission when the user confirms the employer, actual date and exact
+file. Use the original or an archived render from that version. Never infer these
+facts from status. List and history emit JSON lines. Use the submission ID returned
+in history for artifact recovery. Keep files, diffs and local database contents private.
 
 # jobgpt
 

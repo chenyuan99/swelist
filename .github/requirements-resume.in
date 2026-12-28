@@ -1,0 +1,6 @@
+-c requirements-ci.txt
+rendercv[full]==2.8
+rendercv-fonts==0.5.1
+typst==0.15.2
+ruamel.yaml==0.19.1
+pypdf

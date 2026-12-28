@@ -20,6 +20,7 @@ swelist tracker get "Co — Role" # JSON lookup (exit 1 if not found)
 swelist tracker list            # display all tracked applications
 swelist tracker export --format json
 swelist tracker report          # generate a self-contained HTML dashboard
+swelist resume --help           # local versions, RenderCV PDFs and submission records
 swelist profile report          # generate an HTML career profile from profile.md
 ```
 
@@ -64,16 +65,18 @@ README.md              user-facing documentation
 
 **Entry point**: `swelist` (typer app in `swelist/main.py`)
 
-Three top-level commands:
+Top-level commands include the following
+
+- `swelist resume` — local snapshots, rendering and submission history. Install `.[resume]` on Python 3.12+ and pypdf for full tests. Regenerate the separate Linux CI lock using the command at the top of `.github/requirements-resume.txt` after changing renderer dependencies.
 - `swelist run` — fetches live job JSON from GitHub, filters by timeframe/location, prints plain text
 - `swelist jobgpt <subcommand>` — delegates to `swelist/jobgpt.py` (requires `openai` extra)
 - `swelist tracker <subcommand>` — local SQLite application tracker (`swelist/tracker.py`); subcommands: `init`, `add`, `update`, `get`, `list`, `export`, `report`
 
 **Key conventions**:
-- Output is always plain text to stdout — no JSON, no color — so it can be piped to agents
+- Use plain text for command results. Résumé list and history use JSON lines for automation.
 - No local state, no auth required for `swelist run`
 - `OPENAI_API_KEY` env var required only for jobgpt subcommands
-- `swelist tracker report` is the one command that writes a file (a self-contained HTML dashboard, default `reports/application-dashboard.html`) rather than only printing to stdout; it reads via `swelist/report.py` and adapts to whichever tracker schema columns exist (base v0.2.x or the richer v0.5.0 set with `company`/`tags`/`next_action`/etc.) — see `skills/html-report/SKILL.md` for the equivalent Claude-skill version of the same report
+- `swelist tracker report` writes a file (a self-contained HTML dashboard, default `reports/application-dashboard.html`) rather than only printing to stdout; it reads via `swelist/report.py` and adapts to whichever tracker schema columns exist (base v0.2.x or the richer v0.5.0 set with `company`/`tags`/`next_action`/etc.) — see `skills/html-report/SKILL.md` for the equivalent Claude-skill version of the same report
 
 ---
 

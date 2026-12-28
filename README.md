@@ -15,6 +15,7 @@ A CLI tool for job seekers to track tech internships and new-grad positions. Dat
 - Filter job postings by locations
 - View company name, job title, location, and application link
 - Real-time data from GitHub repositories
+- Offline résumé versions, RenderCV PDFs and submission history (`swelist resume`)
 - Local SQLite application tracker (`swelist tracker`)
 - Export career profile to HTML (`swelist profile`)
 - AI-powered interview prep via `swelist jobgpt`
@@ -24,6 +25,78 @@ A CLI tool for job seekers to track tech internships and new-grad positions. Dat
 ```bash
 pip install swelist
 ```
+
+## Version résumés offline
+
+Use Python 3.12+ in a virtual environment for native [RenderCV 2.8 YAML](https://github.com/rendercv/rendercv/blob/v2.8/schema.json).
+Install with `pip install 'swelist[resume]'` (from this checkout, `pip install '.[resume]'`).
+After installation, all `swelist resume` commands work locally without a key, account or network.
+Nothing is uploaded, emailed or applied for. The separate `swelist save` and JobGPT commands keep their existing behavior.
+
+Start with your own `.yaml` or `.yml`, the [synthetic example](tests/fixtures/rendercv/rich.yml),
+or create a starter with `swelist resume init --output cv.yaml`.
+
+```bash
+swelist resume init
+swelist resume import base cv.yaml
+swelist resume restore base draft.yml
+# Edit draft.yml in your editor, for example change cv.name.
+swelist resume save backend draft.yml
+swelist resume list
+swelist resume diff base backend
+swelist resume export backend portable.yaml
+swelist resume render backend backend.pdf
+```
+
+Import and save both validate YAML with the official renderer before storing a new,
+immutable name. Restore and export write the exact saved bytes to a **new** file.
+Comments, sections, order, date precision, design, locale and settings stay intact.
+Set `current_date: '2026-01-15'` under `settings`
+to make time-dependent labels reproducible. Without a fixed date they can change on rerender.
+Each distinct rendered PDF is archived by SHA-256.
+
+The base install can also save and restore UTF-8 TXT/Markdown and opaque PDF/DOCX
+snapshots. Binary diffs show checksums. These snapshots stay in their original format.
+There is no automatic conversion. Only native YAML supports rendering.
+
+### Track the file you actually submitted
+
+```bash
+swelist tracker add "Example — Developer"
+swelist resume link backend "Example — Developer" --company Example
+# Only after submitting that file yourself, supply the actual date.
+swelist resume record backend "Example — Developer" backend.pdf --company Example --date 2026-01-15
+swelist resume history --company Example --submissions
+swelist resume history --application "Example — Developer"
+swelist resume artifact 2 recovered.pdf  # replace 2 with the submission ID from history
+```
+
+Use the exact local tracker name. A link is a plan. Recording a submission requires
+an employer, a past or present calendar date, and a byte match to the source or a PDF
+rendered by this command for that version. If you modified the PDF externally, save
+that file as its own snapshot first. Neither command changes tracker status or applied date.
+List and history emit one JSON object per line. History also supports `--version`.
+
+### Storage and supported inputs
+
+Every command accepts `--db PATH` after the subcommand. The default is the tracker
+at `~/.offerplus/applications.db`. Initialization adds three tables once without
+changing existing applications. Older tracker commands ignore those tables.
+The database contains unencrypted originals, renders and submission history.
+Protect its permissions and back up the entire database, since tracker exports omit
+résumés. Keep diffs and history private.
+
+YAML must be self-contained UTF-8 up to 256 KiB, 32 levels, 10,000 parse events and
+8,192 characters per scalar. Other files and PDFs are limited to 16 MiB. Use built-in
+themes, bundled fonts and inline HTTP(S), mailto or tel links. Remove photos, image
+references, custom themes, auxiliary design or locale files, YAML directives,
+anchors, aliases, explicit tags, raw Typst, math and unsupported markup (literal
+double quotes or backslashes in values, hashes outside hex colors and brackets outside
+links). Swelist preserves output paths and switches in `settings.render_command`
+but removes that block from the temporary rendering copy. The selected PDF path
+is the only output. Rendering runs in a private directory with a 30-second timeout.
+Check the linked schema if validation fails. The CLI suppresses raw renderer diagnostics
+because they can include personal details.
 
 ## Prepare for interviews with JobGPT
 
