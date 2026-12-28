@@ -138,7 +138,7 @@ article p { font-size: .96rem; }
 .faq h2 { margin-bottom: 1.8rem; }
 details { padding: 1rem 0; }
 .faq details { border-bottom: 1px solid var(--line); }
-summary { font-weight: 600; cursor: pointer; }
+summary { font-weight: 600; cursor: pointer; padding-block: .5rem; }
 summary:hover, summary::marker { color: var(--blue); }
 
 @media (max-width: 1100px) {
@@ -188,7 +188,6 @@ nav a, footer a, .journey a, .release {
   min-width: 44px;
 }
 button, summary { min-width: 44px; min-height: 44px; }
-summary { padding-block: .5rem; }
 nav, #sections { flex-wrap: wrap; }
 .journey a { flex: 1; }
 .wrap, .bar { overflow-wrap: anywhere; }
