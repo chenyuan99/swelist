@@ -67,7 +67,9 @@ def test_demo_player_and_fallback_use_the_approved_video():
 
 def test_demo_has_english_captions():
     (track,) = re.findall(r"<track\b[^>]*>", PAGE)
-    assert 'kind="captions"' in track and 'srclang="en"' in track
+    assert 'kind="captions"' in track
+    assert 'srclang="en"' in track
+    assert 'label="English"' in track
     assert 'src="./demo/which-resume.en.vtt"' in track
     captions = (ROOT / "docs/demo/which-resume.en.vtt").read_text(encoding="utf-8")
     assert captions.startswith("WEBVTT\n\n")
