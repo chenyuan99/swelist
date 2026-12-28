@@ -7,6 +7,7 @@ summary: >
   timeframe. Track every job application you have submitted in a local
   SQLite database — add entries, mark statuses as in progress, rejected,
   or done, add notes, and export your full pipeline as JSON or CSV.
+  Manage résumé versions locally and render PDFs from native RenderCV YAML.
   Includes an AI writing assistant (jobgpt) for generating behavioral
   interview answers in STAR format, compelling "why this company"
   responses, and general career advice. Works offline for tracking;
@@ -61,6 +62,7 @@ Trigger when the user asks to:
 - Find or browse internship openings ("show me tech internships this week", "any CS internships remote?")
 - Search for new-grad software engineering jobs ("new grad SWE jobs in NYC", "entry-level software engineer positions")
 - Filter job listings by location, company, or recency ("jobs in Seattle last 7 days", "remote internships last month")
+- Save, restore, compare or render résumé versions and look up submitted files
 - Track a job application locally ("add Amazon SDE intern to my tracker", "log this application")
 - Update or check an application status ("mark Stripe offer as done", "set Google to rejected")
 - List or export tracked applications ("show all my applications", "export tracker as JSON")
@@ -87,13 +89,14 @@ Keywords: `find internships`, `new grad jobs`, `job listings`, `job search`, `ap
 
 ## Purpose
 
-`swelist` is a job-seeker CLI with three subcommand groups:
+`swelist` is a job-seeker CLI with the following subcommand groups:
 
 -   **`swelist run`** — retrieves recently added technology internship and
     new‑graduate job postings from curated public GitHub repositories and
     renders them in a predictable, text-based format.
 -   **`swelist jobgpt`** — AI-powered writing assistant for interview prep
     (behavioral answers, "why this company", general career Q&A).
+-   **`swelist resume`** — local résumé versions, RenderCV PDFs and submission history.
 -   **`swelist tracker`** — local SQLite application tracker; add, update,
     query, list, and export job applications without any external account.
 
@@ -188,6 +191,38 @@ swelist run --role internship --timeframe lastmonth --location CA
 ```
 
 ------------------------------------------------------------------------
+
+## Local résumé versions
+
+Use this group for local résumé snapshots, native RenderCV YAML, PDFs and
+submission history. It works offline and never applies or sends data. Use
+Python 3.12+ and `pip install 'swelist[resume]'` for YAML import, save and render.
+The base install supports ordinary .txt, .md, .pdf and .docx snapshots without conversion.
+Append `--db PATH` to each subcommand to select the same local database as tracker.
+
+```bash
+swelist resume init
+swelist resume import base cv.yaml
+swelist resume restore base draft.yml
+# Edit draft.yml locally before saving the new version.
+swelist resume save tailored draft.yml
+swelist resume list
+swelist resume diff base tailored
+swelist resume export tailored portable.yaml
+swelist resume render tailored tailored.pdf
+swelist resume link tailored "Example — Developer" --company Example
+swelist resume record tailored "Example — Developer" tailored.pdf --company Example --date 2026-01-15
+swelist resume history --company Example --submissions
+swelist resume artifact 2 recovered.pdf
+```
+
+Use a fresh name for each version and a new path for every output. Keep YAML
+self-contained with built-in themes, no assets or custom renderer options.
+Use the exact existing tracker application name. A link never confirms a submission.
+Only record a submission when the user confirms the employer, actual date and exact
+file. Use the original or an archived render from that version. Never infer these
+facts from status. List and history emit JSON lines. Use the submission ID returned
+in history for artifact recovery. Keep files, diffs and local database contents private.
 
 ## tracker subcommand
 

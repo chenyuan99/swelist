@@ -4,7 +4,7 @@ setup(
     name="swelist",
     version="0.1.11",
     packages=find_packages(),
-    package_data={"swelist": ["vendor/*"]},
+    package_data={"swelist.vendor": ["*.tar.gz", "*-LICENSE", "README.md"]},
     include_package_data=True,
     install_requires=[
         "typer",

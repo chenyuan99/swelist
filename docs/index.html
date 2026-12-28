@@ -18,6 +18,7 @@
       <a href="#run">Search</a>
       <a href="#offerplus">OfferPlus</a>
       <a href="#tracker">Tracker</a>
+      <a href="#resume">Résumés</a>
       <a href="#profile">Profile</a>
       <a href="#skills">Skills</a>
       <a href="#jobgpt">JobGPT</a>
@@ -149,6 +150,23 @@
       </section>
     </div>
   </div>
+
+  <section id="resume" class="wrap split">
+    <div>
+      <span class="eyebrow">swelist resume</span>
+      <h2>Keep résumé versions offline</h2>
+      <p>Install <code>pip install 'swelist[resume]'</code> in a Python 3.12+ virtual environment. Use a self-contained RenderCV YAML file. Each name is immutable and each output needs a new path.</p>
+      <p>Link a draft to a tracker entry or <a href="https://github.com/chenyuan99/swelist#track-the-file-you-actually-submitted">record a confirmed submission</a>. Everything stays in your local tracker.</p>
+    </div>
+    <div class="examples">
+      <div class="command"><code>swelist resume import base cv.yaml</code></div>
+      <div class="command"><code>swelist resume restore base draft.yml</code></div>
+      <p>Edit draft.yml before saving another version.</p>
+      <div class="command"><code>swelist resume save tailored draft.yml</code></div>
+      <div class="command"><code>swelist resume render tailored tailored.pdf</code></div>
+      <div class="command"><code>swelist resume history --company Acme --submissions</code></div>
+    </div>
+  </section>
 
   <section id="jobgpt" class="wrap split">
     <div>

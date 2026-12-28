@@ -3,11 +3,11 @@
 import hashlib
 import io
 import json
-import tarfile
 import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from importlib import metadata
@@ -53,7 +53,10 @@ def _parse(data):
     try:
         text = data.decode("utf-8")
         _check_events(YAML(typ="safe", pure=True).parse(text))
-        return YAML(typ="safe", pure=True).load(text)
+        try:
+            return YAML(typ="safe", pure=True).load(text)
+        except ValueError:
+            raise ValueError("Invalid YAML scalar. Check dates and numbers.") from None
     except (YAMLError, UnicodeError, OverflowError, RecursionError, TypeError) as exc:
         mark = getattr(exc, "problem_mark", None)
         location = f" at line {mark.line + 1}" if mark else ""
@@ -97,6 +100,8 @@ def _validate(data):
     cv = _mapping(doc.get("cv"))
     if not cv or cv.get("photo") is not None:
         raise ValueError("Provide a nonempty cv without photo references.")
+    if cv.get("sections") is not None and not isinstance(cv["sections"], dict):
+        raise ValueError("cv.sections must map each section title to a list of entries.")
     theme = _mapping(doc.get("design", {})).get("theme", "classic")
     if not isinstance(theme, str) or theme not in THEMES:
         raise ValueError("Choose a built-in RenderCV 2.8 theme.")
