@@ -17,16 +17,29 @@ YAML_LIMIT = 256 * 1024
 FILE_LIMIT = 16 * 1024 * 1024
 INSTALL = "Use a Python 3.12+ virtual environment and pip install 'swelist[resume]' (RenderCV 2.8)."
 THEMES = {"classic", "ember", "engineeringclassic", "engineeringresumes", "harvard", "ink", "moderncv", "opal", "sb2nov"}
-# Accept the boilerplate from 'rendercv new', never arbitrary overrides.
-DEFAULTS = {
-    "output_folder": "rendercv_output",
-    "design": None,
-    "locale": None,
-    **{f"{ext}_path": f"OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.{ext}" for ext in ("pdf", "html", "png")},
-    "typst_path": "OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.typ",
-    "markdown_path": "OUTPUT_FOLDER/NAME_IN_SNAKE_CASE_CV.md",
-    **{f"dont_generate_{kind}": False for kind in ("markdown", "html", "typst", "pdf", "png")},
-}
+OUTPUT_TYPES = ("markdown", "html", "typst", "pdf", "png")
+OUTPUT_PATHS = {"output_folder", *(f"{kind}_path" for kind in OUTPUT_TYPES)}
+OUTPUT_SWITCHES = {f"dont_generate_{kind}" for kind in OUTPUT_TYPES}
+
+
+def _check_command(command):
+    """Validate the 2.8 options that will be removed before invoking the CLI."""
+    for key, value in _mapping(command).items():
+        _check_option(key, value)
+
+
+def _check_option(key, value):
+    if key in ("design", "locale"):
+        if value is not None:
+            raise ValueError("Inline design and locale. Auxiliary files are unsupported.")
+    elif key in OUTPUT_PATHS:
+        if not isinstance(value, str) or not value.strip() or "\x00" in value:
+            raise ValueError("Use nonempty strings for RenderCV output paths.")
+    elif key in OUTPUT_SWITCHES:
+        if not isinstance(value, bool):
+            raise ValueError("Use true or false for RenderCV output switches.")
+    else:
+        raise ValueError("Unknown settings.render_command option. Check the RenderCV 2.8 schema.")
 
 
 def _check_events(events):
@@ -97,7 +110,10 @@ def _mapping(value):
     return value
 
 
-def _validate(data):
+def _render_input(data: bytes) -> bytes:
+    """Prepare only the ephemeral renderer input. The store always gets the original."""
+    from ruamel.yaml import YAML
+
     if len(data) > YAML_LIMIT:
         raise ValueError("YAML exceeds 256 KiB.")
     doc = _mapping(_parse(data))
@@ -109,11 +125,19 @@ def _validate(data):
     theme = _mapping(doc.get("design", {})).get("theme", "classic")
     if not isinstance(theme, str) or theme not in THEMES:
         raise ValueError("Choose a built-in RenderCV 2.8 theme.")
-    command = _mapping(doc.get("settings", {})).get("render_command", {})
-    for key, value in _mapping(command).items():
-        if key not in DEFAULTS or type(value) is not type(DEFAULTS[key]) or value != DEFAULTS[key]:
-            raise ValueError("Remove settings.render_command overrides. Only RenderCV 2.8 defaults are supported.")
+    settings = _mapping(doc.get("settings", {}))
+    if "render_command" not in settings:
+        _check_text(doc)
+        return data
+
+    # Never resolve or pass through output paths, even if they look safe.
+    _check_command(settings.pop("render_command"))
     _check_text(doc)
+    yaml = YAML(typ="safe", pure=True)
+    yaml.sort_base_mapping_type_on_output = False
+    stream = io.StringIO()
+    yaml.dump(doc, stream)
+    return stream.getvalue().encode("utf-8")
 
 
 def _environment(folder):
@@ -140,7 +164,7 @@ def render(data: bytes) -> bytes:
     try:
         if metadata.version("rendercv") != "2.8":
             raise ValueError(INSTALL)
-        _validate(data)
+        data = _render_input(data)
     except ImportError:
         raise ValueError(INSTALL) from None
 

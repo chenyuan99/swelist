@@ -145,13 +145,15 @@ def test_reject_oversized_unknown_empty_and_non_utf8(cli):
         "cv: {photo: 'https://example.com/p.png'}",
         "cv: {photo: ../file}",
         "cv: {name: Test}\ndesign: {theme: custom}",
-        "cv: {name: Test}\nsettings: {render_command: {pdf_path: ../x.pdf}}",
+        "cv: {name: Test}\nsettings: {render_command: {pdf_path: [wrong]}}",
         "cv: {name: Test}\nsettings: {render_command: {design: /etc/hosts}}",
-        "cv: {name: Test}\nsettings: {render_command: {dont_generate_pdf: true}}",
+        "cv: {name: Test}\nsettings: {render_command: {dont_generate_pdf: wrong}}",
         "cv: {name: '#read(\"test\")'}",
         'cv: {name: "\\u0023import test"}',
         "cv: {name: '![test](image.png)'}",
         "cv: {name: '[url](file:///test)'}",
+        "cv: {name: Test}\nsettings: {render_command: {locale: ../locale.yml}}",
+        "cv: {name: Test}\nsettings: {render_command: {watch: true}}",
         "cv: &x {name: *x}",
         "cv: !!python/object:object {}",
         "cv: {name: x, name: y}",
@@ -165,7 +167,6 @@ def test_reject_before_renderer(cli, monkeypatch, yaml):
     Path("unsafe.yml").write_text(yaml)
     cli("import", "unsafe", "unsafe.yml", fail=True)
     assert not cli("list")
-    assert not Path("../x.pdf").exists()
 
 
 @real
@@ -237,3 +238,49 @@ def test_rich_round_trip_and_archived_pdf(cli):
     text = reader.pages[0].extract_text()
     for part in ("Jordan Example", "Example Systems", "Now", "Data Studio", "Zürich", "Jan 2026"):
         assert part in text
+
+
+@real
+def test_custom_outputs_preserved_but_never_passed_to_renderer(cli, tmp_path, monkeypatch):
+    from ruamel.yaml import YAML
+
+    source = (FIXTURES / "rich.yml").read_bytes()
+    outside = tmp_path / "forbidden"
+    options = f"""  render_command:
+    # These directives are for a different local workflow.
+    output_folder: '{outside}'
+    pdf_path: '{outside}/override.pdf'
+    typst_path: ../unused.typ
+    markdown_path: 'C:\\example\\notes.md'
+    html_path: 'OUTPUT_FOLDER/site.html'
+    png_path: 'preview.png'
+    design:
+    locale:
+    dont_generate_pdf: true
+    dont_generate_typst: true
+    dont_generate_png: false
+    dont_generate_html: false
+    dont_generate_markdown: false
+"""
+    original = source + options.encode()
+    Path("custom.yml").write_bytes(original)
+    run = subprocess.run
+    calls = []
+
+    def inspect(argv, cwd, **kwargs):
+        yaml = YAML(typ="safe", pure=True)
+        staged = yaml.load(cwd / "input.yaml")
+        assert staged == yaml.load(source)
+        assert list(staged["cv"]["sections"]) == list(yaml.load(source)["cv"]["sections"])
+        assert str(outside) not in " ".join(argv)
+        calls.append(cwd)
+        return run(argv, cwd=cwd, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", inspect)
+    cli("import", "custom", "custom.yml")
+    cli("export", "custom", "original.yaml")
+    cli("render", "custom", "selected.pdf")
+    assert len(calls) == 2
+    assert Path("selected.pdf").read_bytes().startswith(b"%PDF-")
+    assert not outside.exists()
+    assert Path("original.yaml").read_bytes() == original

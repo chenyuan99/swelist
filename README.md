@@ -89,10 +89,12 @@ résumés. Keep diffs and history private.
 YAML must be self-contained UTF-8 up to 256 KiB, 32 levels, 10,000 parse events and
 8,192 characters per scalar. Other files and PDFs are limited to 16 MiB. Use built-in
 themes, bundled fonts and inline HTTP(S), mailto or tel links. Remove photos, image
-references, custom themes, nondefault `settings.render_command`, YAML directives,
+references, custom themes, auxiliary design or locale files, YAML directives,
 anchors, aliases, explicit tags, raw Typst, math and unsupported markup (literal
 double quotes or backslashes in values, hashes outside hex colors and brackets outside
-links). Rendering runs in a private temporary directory with a 30-second timeout.
+links). Swelist preserves output paths and switches in `settings.render_command`
+but removes that block from the temporary rendering copy. The selected PDF path
+is the only output. Rendering runs in a private directory with a 30-second timeout.
 Check the linked schema if validation fails. The CLI suppresses raw renderer diagnostics
 because they can include personal details.
 

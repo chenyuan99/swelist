@@ -245,7 +245,8 @@ swelist resume artifact 2 recovered.pdf
 ```
 
 Use a fresh name for each version and a new path for every output. Keep YAML
-self-contained with built-in themes, no assets or custom renderer options.
+self-contained with built-in themes and no external assets or auxiliary files.
+Output settings stay in the source and are ignored when rendering.
 Use the exact existing tracker application name. A link never confirms a submission.
 Only record a submission when the user confirms the employer, actual date and exact
 file. Use the original or an archived render from that version. Never infer these
