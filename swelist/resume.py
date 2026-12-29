@@ -11,6 +11,8 @@ from typing import Optional
 import typer
 
 from swelist import resume_bank as bank
+from swelist import resume_bundle as bundle
+from swelist.resume_pdf_check import verify_pdf
 from swelist import resume_store as store
 from swelist.resume_render import render
 from swelist.tracker import DB_HELP, DEFAULT_DB
@@ -18,6 +20,8 @@ from swelist.tracker import DB_HELP, DEFAULT_DB
 resume_app = typer.Typer(help="Version résumés and record submissions locally.", no_args_is_help=True)
 bank_app = typer.Typer(help="Manage a portable achievement bank.", no_args_is_help=True)
 resume_app.add_typer(bank_app, name="bank")
+bundle_app = typer.Typer(help="Portable confirmed submission archives.", no_args_is_help=True)
+resume_app.add_typer(bundle_app, name="bundle")
 
 
 def command(name, app=resume_app):
@@ -218,3 +222,41 @@ def artifact(event_id: int, output: Path, db: str = typer.Option(DEFAULT_DB, hel
     with store.database(db) as conn:
         store.submitted_file(conn, event_id, output)
     typer.echo("Submitted bytes written.")
+
+
+@command("export", bundle_app)
+def export_bundle(event_id: int, output: Path, db: str = typer.Option(DEFAULT_DB, help=DB_HELP)):
+    """Export one confirmed receipt, manifest and exact original bytes to a new ZIP."""
+    with store.database(db) as conn:
+        bundle.export(conn, event_id, output)
+    typer.echo("Private archive written. Keep it offline and protected.")
+
+
+@command("import", bundle_app)
+def import_bundle(
+    archive: Path,
+    application: str = typer.Option(..., help="Explicit destination tracker application name."),
+    create_application: bool = typer.Option(False, help="Create a new local tracker entry if missing."),
+    db: str = typer.Option(DEFAULT_DB, help=DB_HELP),
+):
+    """Restore a trusted receipt locally. Never submit, upload or overwrite."""
+    manifest, source, submitted = bundle.read(archive)
+    with store.database(db) as conn:
+        event = bundle.restore(conn, manifest, source, submitted, application, create_application)
+    typer.echo(f"Restored submission {event}.")
+
+
+@command("verify")
+def verify_bundle(
+    archive: Path,
+    max_pages: Optional[int] = typer.Option(None, help="Optional limit for the exact submitted PDF."),
+    expect_text: Optional[Path] = typer.Option(None, help="Optional private UTF-8 file, one expected phrase per line."),
+):
+    """Read-only integrity check; optional local PDF page and text checks."""
+    manifest, _, submitted = bundle.read(archive)
+    result = {"integrity": "verified", "schema_version": manifest["schema_version"], "receipt_id": manifest["receipt_id"]}
+    if max_pages is not None or expect_text is not None:
+        if Path(manifest["submission"]["filename"]).suffix.lower() != ".pdf":
+            raise ValueError("Optional PDF checks require a submitted PDF.")
+        result.update(verify_pdf(submitted, max_pages, expect_text))
+    typer.echo(json.dumps(result))

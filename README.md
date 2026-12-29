@@ -127,10 +127,48 @@ rendered by this command for that version. If you modified the PDF externally, s
 that file as its own snapshot first. Neither command changes tracker status or applied date.
 List and history emit one JSON object per line. History also supports `--version`.
 
+### Portable application archives (development version)
+
+Export one **confirmed** submission, then inspect or restore it offline on another
+computer. Use a trusted private archive, not a public repository or third-party service.
+The archive is unencrypted and contains the original source and exact submitted bytes.
+
+```bash
+# Use a confirmed history ID from resume history --submissions.
+swelist resume bundle export 1 receipt.zip --db source.db
+swelist resume verify receipt.zip
+# Optional: install local Poppler (pdfinfo and pdftotext) first.
+# expected.txt contains one verified phrase per line.
+swelist resume verify receipt.zip --max-pages 1 --expect-text expected.txt
+# Explicitly map to a destination application; create only if requested.
+swelist resume bundle import receipt.zip --application "Example — Developer" --create-application --db destination.db
+swelist resume history --submissions --db destination.db
+# Recover using the destination history ID, not the source database's ID.
+swelist resume artifact 1 recovered.pdf --db destination.db
+```
+
+Import does not contact an employer, change an existing application's status or
+applied date, render a new PDF, or overwrite a version. An explicitly created
+tracker record starts at Not started, with no inferred applied date. Existing
+applications must match the archive job ID (including absent IDs). Retrying a
+portable receipt ID is idempotent; distinct receipts may have identical submitted
+bytes. Earlier local receipts get a stable UUID on their first export. Archive
+verification needs no tracker. Hashes detect corruption, not authenticity or
+proof of employer receipt. Optional PDF page and supplied-text checks are
+performed on the exact submitted PDF, not a rerender; they do not measure ATS
+quality. Import is for trusted, previously confirmed receipts only.
+
+The v1 interchange format is a ZIP with exactly three uncompressed members:
+`manifest.json`, `source.bin`, `submitted.bin`. The filename and SHA-256 of
+both byte members are stored in the manifest. The source may be a supported
+opaque snapshot; distinct submitted bytes must be the complete PDF of a YAML
+version. See [archive schema and examples](docs/resume-archive.md). Never
+extract files from an untrusted archive or treat a checksum as a signature.
+
 ### Storage and supported inputs
 
 Every command accepts `--db PATH` after the subcommand. The default is the tracker
-at `~/.offerplus/applications.db`. Initialization adds three tables once without
+at `~/.offerplus/applications.db`. Initialization adds four résumé tables once without
 changing existing applications. Older tracker commands ignore those tables.
 The database contains unencrypted originals, renders and submission history.
 Protect its permissions and back up the entire database, since tracker exports omit
