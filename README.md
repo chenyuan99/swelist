@@ -70,6 +70,44 @@ The base install can also save and restore UTF-8 TXT/Markdown and opaque PDF/DOC
 snapshots. Binary diffs show checksums. These snapshots stay in their original format.
 There is no automatic conversion. Only native YAML supports rendering.
 
+### Assemble a role-specific résumé from an achievement bank
+
+Keep a portable, private JSON bank of verified experience, projects and achievements.
+Use stable IDs, tags and optional evidence notes; a named recipe selects entries and
+ordered achievement IDs without duplicating the underlying facts. Evidence is never
+included in the assembled résumé or the achievement list.
+
+Run in a private directory (not a public repository):
+
+```bash
+swelist resume bank init
+# Replace the fictional examples in resume-bank.json with your verified experience.
+swelist resume bank list --tag python
+swelist resume assemble --recipe backend
+swelist resume assemble --recipe backend --output backend.yaml
+swelist resume save backend-v1 backend.yaml
+swelist resume render backend-v1 backend.pdf
+```
+
+The bank/assemble commands need only the base install and no network, tracker database
+or keys. `--bank PATH` selects a different JSON file. `bank init` accepts
+`--output PATH`; neither it nor assembly overwrites files. Omitting assembly's
+`--output` previews the draft on stdout. The output is JSON syntax compatible with
+RenderCV YAML; use the optional `resume` extra and `resume save` for official
+schema validation and compilation. An assembled draft is not a confirmed submission.
+
+Schema version 1 contains `cv` (name and optional email, location, phone, website, social networks),
+`entries` (stable ID, RenderCV section, entry fields and achievements) and
+`recipes` (names mapped to ordered entry/achievement selections). Entry fields
+use the RenderCV experience, education, named project or label/details forms.
+Each achievement contains a globally unique ID, verified text, printable tag labels (up to 80 characters) and optional
+private evidence. A recipe must explicitly choose its achievement IDs; duplicates,
+unknown IDs and IDs belonging to another entry fail validation. For an entry without
+highlights, choose an empty list. The recipe controls section, entry and bullet
+order. Edit the starter bank as JSON; never commit your real bank to a public
+repository or include employer-confidential evidence. P0 does not infer or rewrite
+achievements, generate AI claims, store a second master in SQLite or track submissions.
+
 ### Track the file you actually submitted
 
 ```bash

@@ -10,14 +10,17 @@ from typing import Optional
 
 import typer
 
+from swelist import resume_bank as bank
 from swelist import resume_store as store
 from swelist.resume_render import render
 from swelist.tracker import DB_HELP, DEFAULT_DB
 
 resume_app = typer.Typer(help="Version résumés and record submissions locally.", no_args_is_help=True)
+bank_app = typer.Typer(help="Manage a portable achievement bank.", no_args_is_help=True)
+resume_app.add_typer(bank_app, name="bank")
 
 
-def command(name):
+def command(name, app=resume_app):
     """Keep errors actionable without echoing source data or renderer diagnostics."""
 
     def register(func):
@@ -36,10 +39,42 @@ def command(name):
             typer.echo(f"Error: {message}", err=True)
             raise typer.Exit(1)
 
-        resume_app.command(name)(run)
+        app.command(name)(run)
         return func
 
     return register
+
+
+@command("init", bank_app)
+def bank_init(output: Path = typer.Option(bank.DEFAULT_BANK, help="New JSON bank path.")):
+    """Write a fictional starter achievement bank without overwriting files."""
+    bank.initialize(output)
+    typer.echo("Starter bank written. Replace fictional content with verified achievements.")
+
+
+@command("list", bank_app)
+def bank_list(
+    source: Path = typer.Option(bank.DEFAULT_BANK, "--bank", help="JSON achievement bank."),
+    tag: Optional[str] = typer.Option(None, help="Filter exact tag, case-insensitive."),
+):
+    """List reusable achievements as JSON lines, excluding private evidence."""
+    for achievement in bank.list_achievements(source, tag):
+        typer.echo(json.dumps(achievement, ensure_ascii=False))
+
+
+@command("assemble")
+def assemble_resume(
+    recipe: str = typer.Option(..., help="Named recipe from the achievement bank."),
+    source: Path = typer.Option(bank.DEFAULT_BANK, "--bank", help="JSON achievement bank."),
+    output: Optional[Path] = typer.Option(None, help="New YAML path; omit to preview on stdout."),
+):
+    """Assemble a deterministic draft; no rendering, tracking or network access."""
+    data = bank.assemble(source, recipe)
+    if output is None:
+        typer.echo(data.decode("utf-8"), nl=False)
+    else:
+        store.write_new(output, data, ".yaml")
+        typer.echo("Draft written. Use resume save to validate and version it.")
 
 
 @command("init")
