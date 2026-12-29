@@ -210,6 +210,27 @@ swelist run --role internship --timeframe lastmonth --location CA
 
 ------------------------------------------------------------------------
 
+## Assemble from a private achievement bank
+
+Use the achievement bank for reusable facts and explicit role recipes instead of
+copying a résumé for each role. Run in a private directory. The starter is entirely
+fictional; replace it with verified facts rather than retaining example claims.
+
+```bash
+swelist resume bank init
+# Edit resume-bank.json: stable entry/achievement IDs, tags, private evidence and recipes.
+swelist resume bank list --tag python
+swelist resume assemble --recipe backend
+swelist resume assemble --recipe backend --output backend.yaml
+```
+
+Pass `--bank PATH` to list/assemble a different bank. Preview without `--output`,
+write only to new files, and never include evidence in submitted materials. Assembly
+is deterministic, local and does not write the tracker or claim a submission. Use
+the existing optional RenderCV extra and save/render workflow below to validate
+and produce the version for review. Record the exact artifact only after a verified
+employer submission.
+
 ## Local résumé versions
 
 Check `swelist resume --help` before starting. If the command or renderer is
