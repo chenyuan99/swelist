@@ -8,6 +8,7 @@ Swelist · From the makers of [OfferPlus](https://www.offerplus.io/)
 [![codecov](https://codecov.io/gh/chenyuan99/swelist/branch/main/graph/badge.svg)](https://codecov.io/gh/chenyuan99/swelist)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PyPI version](https://badge.fury.io/py/swelist.svg)](https://badge.fury.io/py/swelist)
+[![Swelist monthly PyPI downloads](https://img.shields.io/pypi/dm/swelist?label=PyPI%20downloads)](https://pypistats.org/packages/swelist)
 [![Python Versions](https://img.shields.io/pypi/pyversions/swelist.svg)](https://pypi.org/project/swelist/)
 
 A CLI tool for job seekers to track tech internships and new-grad positions. Data is sourced from the [Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships) and [New-Grad-Positions](https://github.com/SimplifyJobs/New-Grad-Positions) repositories.
