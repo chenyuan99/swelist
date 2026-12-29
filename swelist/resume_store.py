@@ -5,6 +5,7 @@ import os
 import sqlite3
 import stat
 import tempfile
+import uuid
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -43,6 +44,11 @@ SCHEMA = (
         recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CHECK ((kind='link' AND submitted_on IS NULL AND filename IS NULL AND sha256 IS NULL)
             OR (kind='submission' AND submitted_on IS NOT NULL AND filename IS NOT NULL AND sha256 IS NOT NULL))
+    )""",
+    """CREATE TABLE IF NOT EXISTS resume_receipts (
+        history_id INTEGER PRIMARY KEY REFERENCES resume_history(id),
+        receipt_id TEXT NOT NULL UNIQUE,
+        manifest TEXT
     )""",
 )
 
@@ -135,11 +141,24 @@ def add_event(conn, version, application, company, submitted_on=None, file=None)
                 raise ValueError("File mismatch. Use the original, a PDF rendered from this version, or save a new snapshot.")
         elif file.suffix.lower() not in (YAML if extension(source) in YAML else {extension(source)}):
             raise ValueError("File extension does not match the original.")
-    return conn.execute(
+    event_id = conn.execute(
         """INSERT INTO resume_history (version, application, company, kind, submitted_on, filename, sha256)
            VALUES (?, ?, ?, ?, ?, ?, ?)""",
         (version, application, label(company), kind, submitted_on, filename, sha),
     ).lastrowid
+    if kind == "submission":
+        receipt_id(conn, event_id)
+    return event_id
+
+
+def receipt_id(conn, event_id):
+    """Assign a portable identity to an existing confirmed submission."""
+    row = conn.execute("SELECT receipt_id FROM resume_receipts WHERE history_id=?", (event_id,)).fetchone()
+    if row is not None:
+        return row["receipt_id"]
+    value = str(uuid.uuid4())
+    conn.execute("INSERT INTO resume_receipts(history_id,receipt_id) VALUES (?,?)", (event_id, value))
+    return value
 
 
 def extension(row):
