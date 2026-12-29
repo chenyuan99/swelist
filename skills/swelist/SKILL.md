@@ -1,18 +1,19 @@
 ---
 name: Swelist — Tech Internship & Job Tracker
-description: Find tech jobs, track applications, version résumés offline, render RenderCV PDFs and recover submitted files.
+description: Find tech jobs, track applications, assemble role-specific résumés from an achievement bank, version résumés offline, render RenderCV PDFs and recover submitted files.
 summary: >
   Use swelist to browse software engineering internships and new-graduate
   positions sourced live from SimplifyJobs, filtered by location and
   timeframe. Track every job application you have submitted in a local
   SQLite database — add entries, mark statuses as in progress, rejected,
   or done, add notes, and export your full pipeline as JSON or CSV.
+  Reuse verified achievements and named role recipes to assemble résumé drafts.
   Manage résumé versions locally and render PDFs from native RenderCV YAML.
   Includes an AI writing assistant (jobgpt) for generating behavioral
   interview answers in STAR format, compelling "why this company"
   responses, and general career advice. Works offline for tracking;
   no account, API key, or subscription required.
-version: 0.1.12
+version: 0.1.13
 homepage: https://pypi.org/project/swelist/
 author: Yuan Chen
 repository: https://github.com/chenyuan99/swelist
@@ -26,6 +27,8 @@ keywords:
   - application-tracker
   - sqlite
   - resume-history
+  - achievement-bank
+  - resume-recipes
   - rendercv
   - career
   - job-listings
@@ -64,6 +67,8 @@ Trigger when the user asks to:
 - Find or browse internship openings ("show me tech internships this week", "any CS internships remote?")
 - Search for new-grad software engineering jobs ("new grad SWE jobs in NYC", "entry-level software engineer positions")
 - Filter job listings by location, company, or recency ("jobs in Seattle last 7 days", "remote internships last month")
+- Build a reusable achievement/project bank and assemble role-specific résumé recipes
+- Tailor a draft by selecting existing verified achievements by stable ID, not inventing claims
 - Save, restore, compare or render résumé versions and look up submitted files
 - Track a job application locally ("add Amazon SDE intern to my tracker", "log this application")
 - Update or check an application status ("mark Stripe offer as done", "set Google to rejected")
@@ -71,7 +76,7 @@ Trigger when the user asks to:
 - Get AI interview prep answers ("why do you want to work at Meta?", "STAR answer for conflict question")
 - Get general career advice via jobgpt ("how do I negotiate salary?", "tips for my first internship")
 
-Keywords: `resume versions`, `RenderCV`, `which résumé did I send`, `find internships`, `new grad jobs`, `job listings`, `job search`, `application tracker`, `track my application`, `update application status`, `swelist`, `job search CLI`, `software engineer jobs`, `tech internship`, `interview prep`, `STAR answer`, `why this company`
+Keywords: `achievement bank`, `resume recipe`, `assemble resume`, `tailor resume`, `resume versions`, `RenderCV`, `which résumé did I send`, `find internships`, `new grad jobs`, `job listings`, `job search`, `application tracker`, `track my application`, `update application status`, `swelist`, `job search CLI`, `software engineer jobs`, `tech internship`, `interview prep`, `STAR answer`, `why this company`
 
 ------------------------------------------------------------------------
 
@@ -85,6 +90,8 @@ Keywords: `resume versions`, `RenderCV`, `which résumé did I send`, `find inte
     -   `swelist save <role>:<id>` — writes one bookmark to OfferPlus only on explicit request. Read OFFERPLUS_API_KEY from the environment and never print it. Use the exact identifier from search results.
     -   `swelist run` — stateless, read-only (fetches live data, no local state)
     -   `swelist jobgpt` — stateless (calls OpenAI API, no local state)
+    -   `swelist resume bank init` — creates a fictional starter JSON bank at a new path; never overwrites a bank.
+    -   `swelist resume bank list` and `swelist resume assemble --recipe NAME` — read local bank, list selected facts or preview deterministic YAML; `--output` writes a new draft only. No tracker changes or external calls.
     -   `swelist resume save VERSION FILE` — saves a local snapshot in the tracker database. Use `swelist resume` for versioning and submission history.
     -   `swelist tracker` — stateful (reads/writes local SQLite at `~/.offerplus/applications.db`)
 
@@ -99,7 +106,7 @@ Keywords: `resume versions`, `RenderCV`, `which résumé did I send`, `find inte
     renders them in a predictable, text-based format.
 -   **`swelist jobgpt`** — AI-powered writing assistant for interview prep
     (behavioral answers, "why this company", general career Q&A).
--   **`swelist resume`** — local résumé versions, RenderCV PDFs and submission history.
+-   **`swelist resume`** — private achievement banks, deterministic role recipes, local résumé versions, RenderCV PDFs and submission history.
 -   **`swelist tracker`** — local SQLite application tracker; add, update,
     query, list, and export job applications without any external account.
 
@@ -121,12 +128,12 @@ Listing search fetches data live. Local tracker and résumé commands work offli
 
 Run `swelist resume --help` to check the active executable. Older installations
 can lack the command even if a cached skill mentions it. For snapshots, use
-`python -m pip install --upgrade 'swelist>=0.1.12'`. For RenderCV 2.8, use
-`python -m pip install --upgrade 'swelist[resume]>=0.1.12'` in a Python 3.12+
+`python -m pip install --upgrade 'swelist>=0.1.13'`. For RenderCV 2.8, use
+`python -m pip install --upgrade 'swelist[resume]>=0.1.13'` in a Python 3.12+
 virtual environment. Recheck help in that environment.
 
 If the release is unavailable, use a fresh checkout of [Swelist main](https://github.com/chenyuan99/swelist/tree/main)
-that contains `swelist/resume.py`. From its root, this Bash fallback installs
+that contains `swelist/resume.py` (and `swelist/resume_bank.py` for recipes). From its root, this Bash fallback installs
 the locked build and rendering dependencies and builds the local package.
 
 ```bash
@@ -216,6 +223,13 @@ Use the achievement bank for reusable facts and explicit role recipes instead of
 copying a résumé for each role. Run in a private directory. The starter is entirely
 fictional; replace it with verified facts rather than retaining example claims.
 
+First capability-check the installed executable: `swelist resume bank --help` and
+`swelist resume assemble --help`. Bank/recipe commands are available in Swelist 0.1.13 or later; PyPI 0.1.12 predates them.
+A cached or updated skill does not prove availability. If missing, install `swelist>=0.1.13` or use the locked checkout installation above
+(with the user's authorization). Recheck help before using them, and do not invent
+a successful command result. Basic bank/assemble needs no renderer; save/render
+for YAML requires the optional RenderCV extra.
+
 ```bash
 swelist resume bank init
 # Edit resume-bank.json: stable entry/achievement IDs, tags, private evidence and recipes.
@@ -224,12 +238,29 @@ swelist resume assemble --recipe backend
 swelist resume assemble --recipe backend --output backend.yaml
 ```
 
-Pass `--bank PATH` to list/assemble a different bank. Preview without `--output`,
-write only to new files, and never include evidence in submitted materials. Assembly
-is deterministic, local and does not write the tracker or claim a submission. Use
-the existing optional RenderCV extra and save/render workflow below to validate
-and produce the version for review. Record the exact artifact only after a verified
-employer submission.
+Pass `--bank PATH` to list/assemble a different bank. Reuse the existing private
+bank rather than initializing over it. In schema version 1, `cv` contains stable
+profile fields, `entries` contain education, experience, projects or other RenderCV
+entry fields, and `recipes` select entry IDs and ordered achievement IDs.
+Each achievement belongs to exactly one entry. Reuse its stable ID when improving
+wording; never derive identity from the current text or array position.
+A recipe must select the owning entry and explicit achievement IDs, with no
+duplicates; omit unrelated entries and never copy an employer bullet into a second
+project entry. Human-readable tags are exact case-insensitive filters, not IDs.
+
+Inspect relevant achievements only (e.g., filter by tag), resolve the requested
+role against verified text, then propose or edit the recipe locally. Do not invent
+metrics, experience or evidence, or treat a fictional starter as real facts.
+Never paste a full personal bank or its private evidence into chat, external AI
+tools, public repositories, prompts or employer forms. Evidence is omitted from
+listing and assembly by the CLI but remains in the JSON bank itself.
+
+Preview without `--output`, write only to a new path, and review selected content
+before using the existing save/render workflow below. Assembly is deterministic,
+local and does not write the tracker or claim a submission. RenderCV validates the
+YAML and produces the version for review; don't claim layout or an ATS score from
+the bank alone. Save immutable versions before sharing and record the exact artifact
+only after a verified employer submission. Do not regenerate a historical artifact.
 
 ## Local résumé versions
 
