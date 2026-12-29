@@ -45,7 +45,8 @@ def test_init_preview_selection_and_no_overwrite(bank):
     sections = json.loads(preview)["cv"]["sections"]
     assert list(sections) == ["experience", "education"]
     assert sections["experience"][0]["highlights"] == [resume_bank.STARTER["entries"][0]["achievements"][0]["text"]]
-    assert "evidence" not in preview and "example records" not in preview
+    assert "evidence" not in preview
+    assert "example records" not in preview
     assert sections["education"][0]["degree"] == "BS"
     data = json.loads(invoke("assemble", "--recipe", "data"))
     assert data["cv"]["sections"]["experience"][0]["highlights"] == ["Added data validation for example records."]
