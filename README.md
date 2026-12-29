@@ -100,7 +100,7 @@ Schema version 1 contains `cv` (name and optional email, location, phone, websit
 `entries` (stable ID, RenderCV section, entry fields and achievements) and
 `recipes` (names mapped to ordered entry/achievement selections). Entry fields
 use the RenderCV experience, education, named project or label/details forms.
-Each achievement contains a globally unique ID, verified text, tags and optional
+Each achievement contains a globally unique ID, verified text, printable tag labels (up to 80 characters) and optional
 private evidence. A recipe must explicitly choose its achievement IDs; duplicates,
 unknown IDs and IDs belonging to another entry fail validation. For an entry without
 highlights, choose an empty list. The recipe controls section, entry and bullet

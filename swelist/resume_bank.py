@@ -147,7 +147,8 @@ def _entry(raw, seen):
         aid = _id(a["id"])
         _text(a["text"])
         for tag in _list(a["tags"]):
-            _id(tag)
+            if not _text(tag).isprintable() or len(tag) > 80:
+                raise ValueError("Tags must be printable labels up to 80 characters.")
         if "evidence" in a:
             _text(a["evidence"])
         if aid in seen:

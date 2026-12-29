@@ -59,6 +59,7 @@ def test_explicit_order_unicode_and_private_evidence(bank, monkeypatch):
     contents["cv"]["social_networks"] = [{"network": "GitHub", "username": "fictional-example"}]
     contents["entries"][0]["achievements"][0]["text"] = "Built café services."
     contents["entries"][0]["achievements"][0]["evidence"] = "PRIVATE_SECRET_TEST_CANARY"
+    contents["entries"][0]["achievements"][0]["tags"] += ["Web API"]
     contents["recipes"]["backend"][0]["achievements"] = ["data-validation", "api-reliability"]
     bank.write_text(json.dumps(contents))
     monkeypatch.setattr(subprocess, "run", lambda *a, **kw: pytest.fail("assembly launched subprocess"))
@@ -70,6 +71,7 @@ def test_explicit_order_unicode_and_private_evidence(bank, monkeypatch):
     assert json.loads(output)["cv"]["social_networks"][0]["network"] == "GitHub"
     assert "PRIVATE_SECRET_TEST_CANARY" not in output
     assert "PRIVATE_SECRET_TEST_CANARY" not in invoke("bank", "list")
+    assert json.loads(invoke("bank", "list", "--tag", "web api"))["id"] == "api-reliability"
 
 
 @pytest.mark.parametrize(
@@ -119,6 +121,16 @@ def test_bad_banks_fail_without_writing(bank, case):
     assert "PRIVATE_SECRET_TEST_CANARY" not in error
     assert not Path("bad.yaml").exists()
     assert bank.read_bytes() == before
+
+
+@pytest.mark.parametrize("tag", ["", "line\nbreak", "a" * 81, 1])
+def test_invalid_tag_labels_are_rejected(bank, tag):
+    data = json.loads(bank.read_text())
+    data["entries"][0]["achievements"][0]["tags"] = [tag]
+    bank.write_text(json.dumps(data))
+    invoke("bank", "list", fail=True)
+    invoke("assemble", "--recipe", "backend", "--output", "bad.yaml", fail=True)
+    assert not Path("bad.yaml").exists()
 
 
 def test_malformed_duplicate_and_oversize(bank):
