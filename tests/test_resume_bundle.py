@@ -317,3 +317,139 @@ def test_reexport_preserves_origin_manifest_after_mapping(archive):
     result = resume("bundle", "import", "tampered.zip", "--application", "Mapped", db="dest.db", fail=True)
     assert "manifest conflict" in result
     assert len(_rows("dest.db", "resume_history")) == 1
+
+
+@pytest.mark.parametrize(
+    "section,key,value",
+    [
+        ("application", "unexpected", "extra"),
+        ("source", "created_at", 123),
+        ("source", "created_at", "2025-1-02 14:00:00"),
+        ("submission", "submitted_on", 20250102),
+    ],
+)
+def test_manifest_rejects_noncanonical_fields(archive, section, key, value):
+    manifest, source, submitted = bundle.read(Path("one.zip"))
+    manifest[section][key] = value
+    with pytest.raises(ValueError, match="Invalid résumé archive"):
+        bundle.pack(manifest, source, submitted)
+
+
+def test_receipt_uuid_must_be_canonical(archive):
+    manifest, source, submitted = bundle.read(Path("one.zip"))
+    manifest["receipt_id"] = "{aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa}"
+    with pytest.raises(ValueError, match="Invalid résumé archive"):
+        bundle.pack(manifest, source, submitted)
+
+
+def _with_artifacts(manifest, source_name, source, submitted_name, submitted):
+    manifest["source"].update(filename=source_name, sha256=bundle.store.digest(source))
+    manifest["submission"].update(filename=submitted_name, sha256=bundle.store.digest(submitted))
+    return manifest, source, submitted
+
+
+@pytest.mark.parametrize(
+    "source_name,source,submitted_name,submitted",
+    [
+        ("bad.txt", b"\xff", "sent.txt", b"\xff"),
+        ("draft.txt", b"Same bytes", "sent.md", b"Same bytes"),
+        ("draft.txt", b"Text", "sent.pdf", b"%PDF-1.7\n%%EOF"),
+        ("draft.yaml", b"cv: {}\n", "sent.pdf", b"%PDF-1.7\ntruncated"),
+    ],
+)
+def test_valid_checksums_do_not_bypass_artifact_type_checks(archive, source_name, source, submitted_name, submitted):
+    manifest, _, _ = bundle.read(Path("one.zip"))
+    args = _with_artifacts(manifest, source_name, source, submitted_name, submitted)
+    with pytest.raises(ValueError, match="Invalid résumé archive"):
+        bundle.pack(*args)
+
+
+def test_archive_file_type_is_checked_again_after_open(archive, monkeypatch):
+    import stat
+    from types import SimpleNamespace
+
+    with monkeypatch.context() as patch:
+        patch.setattr(bundle.os, "fstat", lambda _: SimpleNamespace(st_mode=stat.S_IFDIR))
+        with pytest.raises(ValueError, match="Invalid résumé archive"):
+            bundle.read(Path("one.zip"))
+
+
+def test_manifest_encoder_enforces_byte_limit(archive, monkeypatch):
+    manifest, source, submitted = bundle.read(Path("one.zip"))
+    monkeypatch.setattr(bundle, "MANIFEST_LIMIT", 64)
+    with pytest.raises(ValueError, match="Invalid résumé archive"):
+        bundle.pack(manifest, source, submitted)
+
+
+@pytest.fixture
+def rendered_envelope(archive):
+    # Synthetic envelope tests storage, not PDF readability or real rendering.
+    manifest, _, _ = bundle.read(Path("one.zip"))
+    args = _with_artifacts(
+        manifest, "draft.yaml", b"cv: {}\n", "sent.pdf", b"%PDF-1.7\nfictional envelope\n%%EOF",
+    )
+    Path("rendered.zip").write_bytes(bundle.pack(*args))
+    _import("rendered.zip", app_name="Example — Developer", fail=True)
+    resume("bundle", "import", "rendered.zip", "--application", "Example — Developer", "--create-application", db="dest.db")
+    return Path("rendered.zip")
+
+
+def test_absent_render_prevents_export(rendered_envelope):
+    with sqlite3.connect("dest.db") as conn:
+        conn.execute("DELETE FROM resume_renders")
+    error = resume("bundle", "export", 1, "missing.zip", db="dest.db", fail=True)
+    assert "Submitted artifact is missing" in error
+    assert not Path("missing.zip").exists()
+
+
+def test_corrupt_render_retry_does_not_replace_existing_bytes(rendered_envelope):
+    with sqlite3.connect("dest.db") as conn:
+        conn.execute("UPDATE resume_renders SET pdf=?", (b"corrupted",))
+    before = _rows("dest.db", "resume_renders")
+    error = _import(rendered_envelope, fail=True)
+    assert "Stored rendered artifact conflict" in error
+    assert _rows("dest.db", "resume_renders") == before
+    assert len(_rows("dest.db", "resume_history")) == 1
+
+
+@pytest.mark.parametrize(
+    "statement,expected",
+    [
+        ("UPDATE resume_history SET company='Changed' WHERE id=2", "disagrees with the stored submission"),
+        ("UPDATE resume_versions SET filename='changed.txt'", "disagrees with the stored version"),
+    ],
+)
+def test_export_rejects_database_metadata_drift(archive, statement, expected):
+    with sqlite3.connect("source.db") as conn:
+        conn.execute(statement)
+    error = resume("bundle", "export", 2, "drift.zip", fail=True)
+    assert expected in error
+    assert not Path("drift.zip").exists()
+
+
+def test_cli_pdf_verification_uses_isolated_environment(rendered_envelope, monkeypatch):
+    import subprocess
+    from swelist import resume_pdf_check as check
+
+    monkeypatch.setenv("SYSTEMROOT", "C:/Windows")
+    monkeypatch.setenv("UNRELATED_SECRET", "not passed")
+    monkeypatch.setattr(check.shutil, "which", lambda name: "/fake/" + name)
+    calls = []
+
+    def fake_poppler(args, **kwargs):
+        calls.append(args[0])
+        assert kwargs["env"]["SYSTEMROOT"] == "C:/Windows"
+        assert "UNRELATED_SECRET" not in kwargs["env"]
+        assert kwargs["timeout"] == 30
+        assert (kwargs["cwd"] / "submitted.pdf").read_bytes() == bundle.read(rendered_envelope)[2]
+        result = b"Pages: 1\n" if args[0].endswith("pdfinfo") else b"Fictional  achievement"
+        kwargs["stdout"].write(result)
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(check.subprocess, "run", fake_poppler)
+    Path("expected.txt").write_text("Fictional achievement", encoding="utf-8")
+    verified = json.loads(invoke("resume", "verify", rendered_envelope, "--max-pages", 1, "--expect-text", "expected.txt"))
+    assert verified["integrity"] == "verified"
+    assert verified["pages"] == 1
+    assert verified["expected_phrases_checked"] == 1
+    assert calls == ["/fake/pdfinfo", "/fake/pdftotext"]
