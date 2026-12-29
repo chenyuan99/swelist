@@ -13,7 +13,7 @@ summary: >
   interview answers in STAR format, compelling "why this company"
   responses, and general career advice. Works offline for tracking;
   no account, API key, or subscription required.
-version: 0.1.12
+version: 0.1.13
 homepage: https://pypi.org/project/swelist/
 author: Yuan Chen
 repository: https://github.com/chenyuan99/swelist
@@ -128,8 +128,8 @@ Listing search fetches data live. Local tracker and résumé commands work offli
 
 Run `swelist resume --help` to check the active executable. Older installations
 can lack the command even if a cached skill mentions it. For snapshots, use
-`python -m pip install --upgrade 'swelist>=0.1.12'`. For RenderCV 2.8, use
-`python -m pip install --upgrade 'swelist[resume]>=0.1.12'` in a Python 3.12+
+`python -m pip install --upgrade 'swelist>=0.1.13'`. For RenderCV 2.8, use
+`python -m pip install --upgrade 'swelist[resume]>=0.1.13'` in a Python 3.12+
 virtual environment. Recheck help in that environment.
 
 If the release is unavailable, use a fresh checkout of [Swelist main](https://github.com/chenyuan99/swelist/tree/main)
@@ -224,9 +224,8 @@ copying a résumé for each role. Run in a private directory. The starter is ent
 fictional; replace it with verified facts rather than retaining example claims.
 
 First capability-check the installed executable: `swelist resume bank --help` and
-`swelist resume assemble --help`. PyPI 0.1.12 predates bank/recipe commands, so a
-cached or updated skill does not prove availability. If missing, use a verified
-release that provides the commands or the locked checkout installation above
+`swelist resume assemble --help`. Bank/recipe commands are available in Swelist 0.1.13 or later; PyPI 0.1.12 predates them.
+A cached or updated skill does not prove availability. If missing, install `swelist>=0.1.13` or use the locked checkout installation above
 (with the user's authorization). Recheck help before using them, and do not invent
 a successful command result. Basic bank/assemble needs no renderer; save/render
 for YAML requires the optional RenderCV extra.

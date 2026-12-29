@@ -49,7 +49,8 @@ def test_recipe_skill_checks_capabilities_and_privacy():
     recipe = SKILL.split("## Assemble from a private achievement bank", 1)[1].split("\n## ", 1)[0]
     assert "swelist resume bank --help" in recipe
     assert "swelist resume assemble --help" in recipe
-    assert "PyPI 0.1.12 predates bank/recipe commands" in recipe
+    assert "Swelist 0.1.13 or later" in recipe
+    assert "version: 0.1.13" in SKILL
     assert "owning entry" in recipe
     assert "stable ID" in recipe
     assert "Evidence is omitted" in recipe
