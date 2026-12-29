@@ -15,7 +15,10 @@ from swelist.tracker import DEFAULT_STATUS
 
 MANIFEST_LIMIT = 64 * 1024
 ARCHIVE_LIMIT = 2 * FILE_LIMIT + 2 * MANIFEST_LIMIT
-MEMBERS = {"manifest.json": MANIFEST_LIMIT, "source.bin": FILE_LIMIT, "submitted.bin": FILE_LIMIT}
+MANIFEST_NAME = "manifest.json"
+SOURCE_NAME = "source.bin"
+SUBMITTED_NAME = "submitted.bin"
+MEMBERS = {MANIFEST_NAME: MANIFEST_LIMIT, SOURCE_NAME: FILE_LIMIT, SUBMITTED_NAME: FILE_LIMIT}
 SCHEMA_VERSION = 1
 
 
@@ -135,6 +138,7 @@ def _check_member(info):
     mode = info.external_attr >> 16
     return (
         info.filename in MEMBERS
+        and info.orig_filename == info.filename
         and info.compress_type == zipfile.ZIP_STORED
         and info.compress_size == info.file_size
         and 0 < info.file_size <= MEMBERS[info.filename]
@@ -153,10 +157,10 @@ def read(path):
                 raise _invalid()
             if not all(_check_member(item) for item in infos):
                 raise _invalid()
-            manifest = json.loads(archive.read("manifest.json").decode("utf-8"), object_pairs_hook=_unique)
-            source = archive.read("source.bin")
-            submitted = archive.read("submitted.bin")
-    except (zipfile.BadZipFile, RuntimeError, UnicodeError, RecursionError, json.JSONDecodeError, NotImplementedError):
+            manifest = json.loads(archive.read(MANIFEST_NAME).decode("utf-8"), object_pairs_hook=_unique)
+            source = archive.read(SOURCE_NAME)
+            submitted = archive.read(SUBMITTED_NAME)
+    except (zipfile.BadZipFile, RuntimeError, UnicodeError, json.JSONDecodeError):
         raise _invalid() from None
     validate(manifest, source, submitted)
     return manifest, source, submitted
@@ -170,7 +174,7 @@ def pack(manifest, source, submitted):
     if len(metadata) > MANIFEST_LIMIT:
         raise _invalid()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
-        for name, content in (("manifest.json", metadata), ("source.bin", source), ("submitted.bin", submitted)):
+        for name, content in ((MANIFEST_NAME, metadata), (SOURCE_NAME, source), (SUBMITTED_NAME, submitted)):
             entry = zipfile.ZipInfo(name)
             entry.external_attr = (stat.S_IFREG | 0o600) << 16
             archive.writestr(entry, content)
@@ -188,7 +192,7 @@ def _event(conn, event_id):
     return row
 
 
-def export(conn, event_id, output):
+def export(conn, event_id):
     event = _event(conn, event_id)
     version = store.lookup(conn, event["version"])
     source = version["source"]
@@ -208,7 +212,7 @@ def export(conn, event_id, output):
         "source": {key: version[key] for key in ("version", "filename", "sha256", "created_at")},
         "submission": {key: event[key] for key in ("filename", "sha256", "submitted_on", "recorded_at")},
     }
-    store.write_new(output, pack(manifest, source, submitted), ".zip")
+    return pack(manifest, source, submitted)
 
 
 def _application(conn, application, create_application):

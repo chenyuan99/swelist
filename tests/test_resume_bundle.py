@@ -277,3 +277,28 @@ def test_bad_zip_regressions(archive):
     manifest["application"]["job_id"] = 10
     with pytest.raises(ValueError):
         bundle.pack(manifest, source, submitted)
+
+
+def test_identical_bytes_distinct_employers_and_retry(archive):
+    tracker("add", "Second — Engineer", "--job-id", "EX202")
+    resume("record", "backend", "Second — Engineer", "sent.txt", "--company", "Second", "--date", "2025-01-02")
+    resume("bundle", "export", 4, "second.zip")
+    resume("bundle", "import", "one.zip", "--application", "Example — Developer", "--create-application", db="dest.db")
+    resume("bundle", "import", "second.zip", "--application", "Second — Engineer", "--create-application", db="dest.db")
+    _import("one.zip")
+    assert len(_rows("dest.db", "resume_history")) == 2
+    assert len(_rows("dest.db", "resume_versions")) == 1
+    for event_id in (1, 2):
+        target = f"exact-{event_id}.txt"
+        resume("artifact", event_id, target, db="dest.db")
+        assert Path(target).read_bytes() == Path("sent.txt").read_bytes()
+
+
+def test_failed_export_keeps_legacy_receipt_identity(archive):
+    with sqlite3.connect("source.db") as conn:
+        conn.execute("DROP TABLE resume_receipts")
+    resume("bundle", "export", 2, "one.zip", fail=True)
+    receipt_id = _rows("source.db", "resume_receipts")[0][1]
+    resume("bundle", "export", 2, "retry.zip")
+    manifest, _, _ = bundle.read(Path("retry.zip"))
+    assert manifest["receipt_id"] == receipt_id

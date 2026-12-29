@@ -11,6 +11,7 @@ from pathlib import Path
 from swelist.resume_bundle import MANIFEST_LIMIT, _read_regular
 
 TEXT_LIMIT = 1024 * 1024
+PDF_NAME = "submitted.pdf"
 POPPLER = "Install the local Poppler utilities (pdfinfo and pdftotext) for optional PDF checks."
 
 
@@ -59,8 +60,8 @@ def verify_pdf(data, max_pages=None, expect_text=None):
             raise ValueError("Expected text must contain at least one nonblank phrase.")
     with tempfile.TemporaryDirectory(prefix="swelist-verify-") as tmp:
         folder = Path(tmp).resolve()
-        (folder / "submitted.pdf").write_bytes(data)
-        info = _run("pdfinfo", ["submitted.pdf"], folder, folder / "info")
+        (folder / PDF_NAME).write_bytes(data)
+        info = _run("pdfinfo", [PDF_NAME], folder, folder / "info")
         pages = re.search(r"^Pages:\s+(\d+)\s*$", info, flags=re.MULTILINE)
         if pages is None or int(pages[1]) < 1:
             raise ValueError("Could not determine the PDF page count.")
@@ -68,7 +69,7 @@ def verify_pdf(data, max_pages=None, expect_text=None):
         if max_pages is not None and count > max_pages:
             raise ValueError(f"PDF has {count} pages, exceeding the limit of {max_pages}.")
         if expected:
-            text = _normalize(_run("pdftotext", ["-enc", "UTF-8", "submitted.pdf", "-"], folder, folder / "text"))
+            text = _normalize(_run("pdftotext", ["-enc", "UTF-8", PDF_NAME, "-"], folder, folder / "text"))
             missing = sum(phrase not in text for phrase in expected)
             if missing:
                 raise ValueError(f"{missing} expected phrase(s) not recovered from the submitted PDF.")

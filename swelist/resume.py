@@ -228,7 +228,9 @@ def artifact(event_id: int, output: Path, db: str = typer.Option(DEFAULT_DB, hel
 def export_bundle(event_id: int, output: Path, db: str = typer.Option(DEFAULT_DB, help=DB_HELP)):
     """Export one confirmed receipt, manifest and exact original bytes to a new ZIP."""
     with store.database(db) as conn:
-        bundle.export(conn, event_id, output)
+        data = bundle.export(conn, event_id)
+    # Commit legacy receipt identity before publishing any archive to disk.
+    store.write_new(output, data, ".zip")
     typer.echo("Private archive written. Keep it offline and protected.")
 
 

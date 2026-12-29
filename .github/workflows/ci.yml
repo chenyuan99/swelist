@@ -66,6 +66,13 @@ jobs:
         swelist resume import sample "$GITHUB_WORKSPACE/tests/fixtures/rendercv/rich.yml"
         swelist resume render sample "$HOME/sample.pdf"
         test -s "$HOME/sample.pdf"
+        swelist tracker add "Example — Developer"
+        swelist resume record sample "Example — Developer" "$HOME/sample.pdf" --company Example --date 2025-01-02
+        swelist resume bundle export 1 "$HOME/receipt.zip"
+        swelist resume verify "$HOME/receipt.zip"
+        swelist resume bundle import "$HOME/receipt.zip" --application "Example — Developer" --create-application --db "$HOME/restored.db"
+        swelist resume artifact 1 "$HOME/recovered.pdf" --db "$HOME/restored.db"
+        cmp "$HOME/sample.pdf" "$HOME/recovered.pdf"
 
   lint:
     runs-on: ubuntu-latest
