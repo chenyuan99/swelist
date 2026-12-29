@@ -302,3 +302,18 @@ def test_failed_export_keeps_legacy_receipt_identity(archive):
     resume("bundle", "export", 2, "retry.zip")
     manifest, _, _ = bundle.read(Path("retry.zip"))
     assert manifest["receipt_id"] == receipt_id
+
+
+def test_reexport_preserves_origin_manifest_after_mapping(archive):
+    resume("bundle", "import", "one.zip", "--application", "Mapped", "--create-application", db="dest.db")
+    resume("bundle", "export", 1, "mapped.zip", db="dest.db")
+    original, original_source, original_sent = bundle.read(Path("one.zip"))
+    mapped, mapped_source, mapped_sent = bundle.read(Path("mapped.zip"))
+    assert mapped == original
+    assert mapped_source == original_source
+    assert mapped_sent == original_sent
+    original["source"]["created_at"] = "2020-01-01 00:00:00"
+    Path("tampered.zip").write_bytes(bundle.pack(original, original_source, original_sent))
+    result = resume("bundle", "import", "tampered.zip", "--application", "Mapped", db="dest.db", fail=True)
+    assert "manifest conflict" in result
+    assert len(_rows("dest.db", "resume_history")) == 1

@@ -56,7 +56,8 @@ integrity, format, schema, size limits, and explicit application mapping.
 The destination receipt gets a new local history ID. Conflicting version
 labels, job IDs or portable receipt IDs fail transactionally; existing tracker
 status and notes are not overwritten. A mapped local application name may be
-different from the original label; the UUID remains the same.
+different from the original label; the UUID and original manifest remain unchanged
+on re-export. A retry with modified origin metadata is rejected.
 
 Optional `swelist resume verify receipt.zip --max-pages 1 --expect-text phrases.txt`
 checks a trusted submitted PDF using local Poppler tools. Each nonblank UTF-8 line

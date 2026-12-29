@@ -170,7 +170,7 @@ def pack(manifest, source, submitted):
     """Encode the public format from explicitly supplied local bytes."""
     validate(manifest, source, submitted)
     output = io.BytesIO()
-    metadata = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    metadata = (json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
     if len(metadata) > MANIFEST_LIMIT:
         raise _invalid()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
@@ -190,6 +190,20 @@ def _event(conn, event_id):
     if row is None:
         raise ValueError("No submission with this history ID. See swelist resume history.")
     return row
+
+
+def _manifest_json(manifest):
+    return json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _bind_manifest(conn, receipt_id, manifest):
+    """Freeze origin metadata independently of any destination display labels."""
+    encoded = _manifest_json(manifest)
+    row = conn.execute("SELECT manifest FROM resume_receipts WHERE receipt_id=?", (receipt_id,)).fetchone()
+    if row["manifest"] is None:
+        conn.execute("UPDATE resume_receipts SET manifest=? WHERE receipt_id=?", (encoded, receipt_id))
+    elif row["manifest"] != encoded:
+        raise ValueError("Portable receipt manifest conflict. Nothing was overwritten.")
 
 
 def export(conn, event_id):
@@ -212,7 +226,19 @@ def export(conn, event_id):
         "source": {key: version[key] for key in ("version", "filename", "sha256", "created_at")},
         "submission": {key: event[key] for key in ("filename", "sha256", "submitted_on", "recorded_at")},
     }
-    return pack(manifest, source, submitted)
+    row = conn.execute("SELECT manifest FROM resume_receipts WHERE receipt_id=?", (manifest["receipt_id"],)).fetchone()
+    if row["manifest"] is not None:
+        frozen = json.loads(row["manifest"])
+        # A local destination may be renamed and an identical local version may
+        # have a different creation time; neither changes the original receipt.
+        if frozen["submission"] != manifest["submission"] or frozen["application"]["company"] != manifest["application"]["company"]:
+            raise ValueError("Portable receipt metadata disagrees with the stored submission.")
+        if any(frozen["source"][key] != manifest["source"][key] for key in ("version", "filename", "sha256")):
+            raise ValueError("Portable receipt metadata disagrees with the stored version.")
+        manifest = frozen
+    payload = pack(manifest, source, submitted)
+    _bind_manifest(conn, manifest["receipt_id"], manifest)
+    return payload
 
 
 def _application(conn, application, create_application):
@@ -273,11 +299,13 @@ def restore(conn, manifest, source, submitted, destination, create_application=F
         previous = tuple(existing[key] for key in ("version", "application", "company", "submitted_on", "filename", "sha256"))
         if previous != values or existing["kind"] != "submission" or existing["recorded_at"] != receipt["recorded_at"]:
             raise ValueError("Portable receipt conflict. Nothing was overwritten.")
+        _bind_manifest(conn, manifest["receipt_id"], manifest)
         return existing["id"]
     event_id = conn.execute(
         """INSERT INTO resume_history(version,application,company,kind,submitted_on,filename,sha256,recorded_at)
            VALUES (?,?,?,'submission',?,?,?,?)""",
         (*values, receipt["recorded_at"]),
     ).lastrowid
-    conn.execute("INSERT INTO resume_receipts(history_id,receipt_id) VALUES (?,?)", (event_id, manifest["receipt_id"]))
+    conn.execute("INSERT INTO resume_receipts(history_id,receipt_id,manifest) VALUES (?,?,?)",
+                 (event_id, manifest["receipt_id"], _manifest_json(manifest)))
     return event_id

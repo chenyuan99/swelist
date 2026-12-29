@@ -47,7 +47,8 @@ SCHEMA = (
     )""",
     """CREATE TABLE IF NOT EXISTS resume_receipts (
         history_id INTEGER PRIMARY KEY REFERENCES resume_history(id),
-        receipt_id TEXT NOT NULL UNIQUE
+        receipt_id TEXT NOT NULL UNIQUE,
+        manifest TEXT
     )""",
 )
 
