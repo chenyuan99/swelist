@@ -45,7 +45,9 @@ def test_fixed_target_and_scope():
 
 def test_fallback_and_transcript():
     page = (ROOT / "docs/index.html").read_text(encoding="utf-8")
-    assert f'<a href="{TARGET}">Open the guide on OfferPlus</a>' in page
+    fallback = f'<p class="move"><a href="{TARGET}">Open the guide on OfferPlus</a></p>'
+    assert fallback in page.split("<!-- Pages only -->")[1].split("<!-- End Pages only -->")[0]
+    assert page.index(fallback) < page.index("<header>")
     assert '<meta name="referrer" content="no-referrer">' in page
     assert 'href="./demo/transcript.txt"' in page
     transcript = (ROOT / "docs/demo/transcript.txt").read_text(encoding="utf-8")

@@ -35,8 +35,15 @@ for (const code of document.querySelectorAll('.command code')) {
   feedback.className = 'feedback';
   feedback.setAttribute('role', 'status');
   let reset;
+  function clearFeedback() {
+    button.textContent = 'Copy';
+    button.classList.remove('done');
+    feedback.classList.remove('visually-hidden');
+    feedback.textContent = '';
+  }
   button.addEventListener('click', async () => {
     clearTimeout(reset);
+    clearFeedback();
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.textContent = 'Copied';
@@ -44,7 +51,6 @@ for (const code of document.querySelectorAll('.command code')) {
       feedback.classList.add('visually-hidden');
       feedback.textContent = 'Command copied';
     } catch {
-      feedback.classList.remove('visually-hidden');
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = globalThis.getSelection();
@@ -52,11 +58,7 @@ for (const code of document.querySelectorAll('.command code')) {
       selection.addRange(range);
       feedback.textContent = 'Command selected. Use your device’s Copy action.';
     }
-    reset = setTimeout(() => {
-      button.textContent = 'Copy';
-      button.classList.remove('done');
-      feedback.textContent = '';
-    }, 3000);
+    reset = setTimeout(clearFeedback, 3000);
   });
   code.after(button);
   code.parentElement.after(feedback);

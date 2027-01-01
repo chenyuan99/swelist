@@ -182,7 +182,7 @@ summary:hover, summary::marker { color: var(--blue); }
 /* Keep touch controls and keyboard destinations usable at narrow widths. */
 .skip { position: fixed; z-index: 2; left: .5rem; top: .5rem; padding: .75rem; background: white; }
 .skip:not(:focus) { transform: translateY(-150%); }
-nav a, footer a, .journey a, .release, #demo .note a {
+nav a, footer a, .journey a, .release, #demo .note a, #skills > a, .move a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -194,6 +194,13 @@ nav, #sections { flex-wrap: wrap; }
 .wrap, .bar { overflow-wrap: anywhere; }
 :is(header, footer, .hero, .command) :focus-visible { outline-color: var(--mint); }
 #top:focus, #offerplus:focus { outline-offset: -3px; }
+
+/* Pages bookmarks can open far below the move link without JavaScript. */
+.move { position: sticky; top: 0; z-index: 1; margin: 0; text-align: center; background: var(--mint); }
+.move a { color: var(--ink); }
+.move ~ header { position: static; }
+:root:has(.move) { scroll-padding-top: 3.5rem; }
+
 @media (max-width: 1100px) {
   header { position: static; }
   :root { scroll-padding-top: .5rem; }
