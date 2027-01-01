@@ -25,6 +25,13 @@ function visitSection() {
 globalThis.addEventListener('pageshow', () => requestAnimationFrame(visitSection));
 globalThis.addEventListener('hashchange', visitSection);
 
+function clearFeedback(button, feedback) {
+  button.textContent = 'Copy';
+  button.classList.remove('done');
+  feedback.classList.remove('visually-hidden');
+  feedback.textContent = '';
+}
+
 // Keep the page usable without JavaScript or clipboard permission.
 for (const code of document.querySelectorAll('.command code')) {
   const button = document.createElement('button');
@@ -35,22 +42,20 @@ for (const code of document.querySelectorAll('.command code')) {
   feedback.className = 'feedback';
   feedback.setAttribute('role', 'status');
   let reset;
-  function clearFeedback() {
-    button.textContent = 'Copy';
-    button.classList.remove('done');
-    feedback.classList.remove('visually-hidden');
-    feedback.textContent = '';
-  }
+  let latestAttempt = 0;
   button.addEventListener('click', async () => {
+    const attempt = ++latestAttempt;
     clearTimeout(reset);
-    clearFeedback();
+    clearFeedback(button, feedback);
     try {
       await navigator.clipboard.writeText(code.textContent);
+      if (attempt !== latestAttempt) return;
       button.textContent = 'Copied';
       button.classList.add('done');
       feedback.classList.add('visually-hidden');
       feedback.textContent = 'Command copied';
     } catch {
+      if (attempt !== latestAttempt) return;
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = globalThis.getSelection();
@@ -58,7 +63,7 @@ for (const code of document.querySelectorAll('.command code')) {
       selection.addRange(range);
       feedback.textContent = 'Command selected. Use your device’s Copy action.';
     }
-    reset = setTimeout(clearFeedback, 3000);
+    reset = setTimeout(clearFeedback, 3000, button, feedback);
   });
   code.after(button);
   code.parentElement.after(feedback);
