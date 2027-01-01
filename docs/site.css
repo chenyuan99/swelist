@@ -93,6 +93,7 @@ footer small { margin-right: auto; }
   grid-template-columns: 1fr 1.5fr;
   border-bottom: 1px solid var(--line);
 }
+#demo .note { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 #demo video {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -181,7 +182,7 @@ summary:hover, summary::marker { color: var(--blue); }
 /* Keep touch controls and keyboard destinations usable at narrow widths. */
 .skip { position: fixed; z-index: 2; left: .5rem; top: .5rem; padding: .75rem; background: white; }
 .skip:not(:focus) { transform: translateY(-150%); }
-nav a, footer a, .journey a, .release {
+nav a, footer a, .journey a, .release, #demo .note a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
