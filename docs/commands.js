@@ -32,6 +32,19 @@ function clearFeedback(button, feedback) {
   feedback.textContent = '';
 }
 
+// Commands share the page selection. Only the latest click may update it.
+let latestAttempt = 0;
+let fallback;
+function clearFallback() {
+  if (!fallback) return;
+  fallback.feedback.textContent = '';
+  const selection = globalThis.getSelection();
+  if (selection.rangeCount && selection.getRangeAt(0) === fallback.range) {
+    selection.removeAllRanges();
+  }
+  fallback = undefined;
+}
+
 // Keep the page usable without JavaScript or clipboard permission.
 for (const code of document.querySelectorAll('.command code')) {
   const button = document.createElement('button');
@@ -42,9 +55,9 @@ for (const code of document.querySelectorAll('.command code')) {
   feedback.className = 'feedback';
   feedback.setAttribute('role', 'status');
   let reset;
-  let latestAttempt = 0;
   button.addEventListener('click', async () => {
     const attempt = ++latestAttempt;
+    clearFallback();
     clearTimeout(reset);
     clearFeedback(button, feedback);
     try {
@@ -61,6 +74,7 @@ for (const code of document.querySelectorAll('.command code')) {
       const selection = globalThis.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
+      fallback = { feedback, range };
       feedback.textContent = 'Command selected. Use your device’s Copy action.';
     }
     reset = setTimeout(clearFeedback, 3000, button, feedback);
