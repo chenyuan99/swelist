@@ -13,13 +13,36 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// Chrome can restore the top on reload if the previous page had no #demo yet.
-if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-  globalThis.addEventListener('pageshow', () => {
-    requestAnimationFrame(() => {
-      if (location.hash === '#demo' && scrollY === 0) document.getElementById('demo').scrollIntoView();
-    });
-  }, { once: true });
+// A reload can restore the top if Chrome cached a page without this section.
+function visitSection() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  menu.setAttribute('aria-expanded', String(target.id === 'sections'));
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView();
+}
+globalThis.addEventListener('pageshow', () => requestAnimationFrame(visitSection));
+globalThis.addEventListener('hashchange', visitSection);
+
+function clearFeedback(button, feedback) {
+  button.textContent = 'Copy';
+  button.classList.remove('done');
+  feedback.classList.remove('visually-hidden');
+  feedback.textContent = '';
+}
+
+// Commands share the page selection. Only the latest click may update it.
+let latestAttempt = 0;
+let fallback;
+function clearFallback() {
+  if (!fallback) return;
+  fallback.feedback.textContent = '';
+  const selection = globalThis.getSelection();
+  if (selection.rangeCount && selection.getRangeAt(0) === fallback.range) {
+    selection.removeAllRanges();
+  }
+  fallback = undefined;
 }
 
 // Keep the page usable without JavaScript or clipboard permission.
@@ -33,27 +56,28 @@ for (const code of document.querySelectorAll('.command code')) {
   feedback.setAttribute('role', 'status');
   let reset;
   button.addEventListener('click', async () => {
+    const attempt = ++latestAttempt;
+    clearFallback();
     clearTimeout(reset);
+    clearFeedback(button, feedback);
     try {
       await navigator.clipboard.writeText(code.textContent);
+      if (attempt !== latestAttempt) return;
       button.textContent = 'Copied';
       button.classList.add('done');
       feedback.classList.add('visually-hidden');
       feedback.textContent = 'Command copied';
     } catch {
-      feedback.classList.remove('visually-hidden');
+      if (attempt !== latestAttempt) return;
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = globalThis.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
+      fallback = { feedback, range };
       feedback.textContent = 'Command selected. Use your device’s Copy action.';
     }
-    reset = setTimeout(() => {
-      button.textContent = 'Copy';
-      button.classList.remove('done');
-      feedback.textContent = '';
-    }, 3000);
+    reset = setTimeout(clearFeedback, 3000, button, feedback);
   });
   code.after(button);
   code.parentElement.after(feedback);

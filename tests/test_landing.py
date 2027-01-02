@@ -30,7 +30,7 @@ def test_landing_page_links_and_examples():
 def test_copyable_command_parses(example):
     program, *args = shlex.split(unescape(example))
     if program == "pip":
-        assert args in (["install", "swelist"], ["install", "swelist[ai]"])
+        assert args in (["install", "swelist"], ["install", "swelist[ai]"], ["install", "swelist[resume]"])
         return
 
     assert program == "swelist"
@@ -53,7 +53,7 @@ def test_brand_assets_are_served_and_match_their_sources():
     assert all(' alt="' in tag for tag in re.findall(r"<img [^>]+>", PAGE))
 
 
-@pytest.mark.parametrize("asset", ["site.css", "commands.js"])
+@pytest.mark.parametrize("asset", ["site.css", "commands.js", "forward.js"])
 def test_landing_assets_change_url_when_contents_change(asset):
     # A returning visitor can have a newer HTML page than the cached demo styles and script.
     version = hashlib.sha256((ROOT / "docs" / asset).read_bytes()).hexdigest()[:12]
@@ -87,5 +87,5 @@ def test_readme_links_to_demo_and_reuses_poster():
     assert 'poster="./demo/which-resume.jpg"' in PAGE
     assert (ROOT / "docs/demo/which-resume.jpg").is_file()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert readme.count("](https://yuanchen.io/swelist/#demo)") == 2
+    assert readme.count("](https://www.offerplus.io/swelist#demo)") == 2
     assert "(https://yuanchen.io/swelist/demo/which-resume.jpg)" in readme
