@@ -98,8 +98,20 @@ def test_coverage_handoff_uses_one_raw_report_and_the_tested_commit():
     assert "disable_search: true" in report
     assert "plugins: noop" in report
     assert "fail_ci_if_error: true" in report
-    assert "override_commit: ${{ github.event.pull_request.head.sha || github.sha }}" in report
+    assert "COVERAGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}" in report
+    assert "override_commit: ${{ env.COVERAGE_SHA }}" in report
     assert "override_pr: ${{ github.event.pull_request.number }}" in report
+
+
+def test_coverage_indexes_only_the_uploaded_commit_without_checkout():
+    report = CI.split("\n  coverage:\n")[1].split("\n  lint:\n")[0]
+    before_upload, _ = report.split("uses: codecov/codecov-action@")
+    assert re.findall(r"^        (git .+)$", before_upload, re.MULTILINE) == [
+        "git init --quiet",
+        'git fetch --no-tags --depth=1 --filter=blob:none https://github.com/chenyuan99/swelist.git "$COVERAGE_SHA"',
+        'git read-tree "$COVERAGE_SHA"',
+        "git ls-files --error-unmatch swelist/__init__.py",
+    ]
 
 
 def test_only_release_publisher_can_request_identity():

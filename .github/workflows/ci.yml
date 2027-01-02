@@ -93,6 +93,8 @@ jobs:
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)))
     runs-on: ubuntu-24.04
     permissions: {}
+    env:
+      COVERAGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
     - name: Download only the raw report from this run
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -103,12 +105,20 @@ jobs:
     - name: Require a nonempty report
       run: test -f coverage.xml && test -s coverage.xml
 
+    - name: Index tracked paths for Codecov without checking out source
+      # Codecov uses git ls-files to resolve package-relative paths in the XML.
+      run: |
+        git init --quiet
+        git fetch --no-tags --depth=1 --filter=blob:none https://github.com/chenyuan99/swelist.git "$COVERAGE_SHA"
+        git read-tree "$COVERAGE_SHA"
+        git ls-files --error-unmatch swelist/__init__.py
+
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         slug: chenyuan99/swelist
-        override_commit: ${{ github.event.pull_request.head.sha || github.sha }}
+        override_commit: ${{ env.COVERAGE_SHA }}
         override_pr: ${{ github.event.pull_request.number }}
         files: coverage.xml
         disable_search: true
