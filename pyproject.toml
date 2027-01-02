@@ -1,25 +1,21 @@
 [build-system]
-# uv_build requires Python >=3.8. Keep source installs working on 3.7.
-requires = ["setuptools>=61", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build==0.14.0"]
+build-backend = "uv_build"
 
 [project]
 name = "swelist"
 version = "0.1.13"
 description = "A CLI tool for job seekers"
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Yuan Chen", email = "yuan.chen@sojoai.com" }]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
-dependencies = [
-    "typer",
-    "rich",
-    "typing-extensions>=3.7.4.3 ; python_version < '3.9'",
-]
+dependencies = ["typer", "rich"]
 
 [project.urls]
 Homepage = "https://github.com/chenyuan99/swelist"
@@ -29,48 +25,41 @@ swelist = "swelist.main:app"
 
 [project.optional-dependencies]
 ai = [
-    "openai>=1.0.0 ; python_full_version >= '3.7.1'",
+    "openai>=1.0.0",
     "pyperclip>=1.9.0",
 ]
 resume = [
-    "rendercv[full]==2.8 ; python_version >= '3.12'",
-    "rendercv-fonts==0.5.1 ; python_version >= '3.12'",
-    "typst==0.15.2 ; python_version >= '3.12'",
-    "ruamel.yaml==0.19.1 ; python_version >= '3.12'",
+    "rendercv[full]==2.8",
+    "rendercv-fonts==0.5.1",
+    "typst==0.15.2",
+    "ruamel.yaml==0.19.1",
 ]
 
-[tool.setuptools]
-packages = ["swelist", "swelist.vendor"]
-
-[tool.setuptools.package-data]
-"swelist.vendor" = ["*.tar.gz", "*-LICENSE", "README.md"]
+[tool.uv.build-backend]
+module-root = ""
+source-include = ["tests/test_*.py"]
 
 [dependency-groups]
-build = ["setuptools>=61", "wheel"]
+build = ["uv_build==0.14.0"]
 dev = [
+    {include-group = "build"},
     "pytest>=7.0.0",
     "pytest-mock>=3.10.0",
     "pytest-cov>=4.1.0",
     "ruff==0.17.8",
-    "tomli ; python_version < '3.11'",
     "twine>=4.0.2",
 ]
-pdf = ["pypdf ; python_version >= '3.12'"]
+pdf = ["pypdf"]
 
 [tool.uv]
 required-version = "==0.14.0"
-# Only build the local project, using the backend wheels from the lock.
+# Use wheels for dependencies and uv's bundled backend for the local project.
 no-build = true
 no-build-isolation-package = ["swelist"]
-# Editable installs need the backend even when tests and lint are omitted.
-default-groups = ["build", "dev"]
-
-[tool.uv.dependency-groups]
-dev = {requires-python = ">=3.9"}
 
 [tool.ruff]
 line-length = 127
-target-version = "py37"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "C90"]

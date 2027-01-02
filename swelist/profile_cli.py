@@ -1,18 +1,12 @@
 """Profile subcommands for swelist CLI."""
 
 import os
-from typing import Optional
+from typing import Annotated, Optional
 
 import typer
 from rich import print
 
 from swelist.profile import build_profile_report
-
-try:
-    from typing import Annotated
-except ImportError:  # Python 3.7 and 3.8
-    from typing_extensions import Annotated
-
 
 profile_app = typer.Typer(help="Manage and export your career profile")
 

@@ -19,7 +19,7 @@ git checkout -b your-change
 
 ## Work on Python code
 
-Use Python 3.12 to match [CI](.github/workflows/ci.yml). The base test suite also runs on 3.9–3.11. Install Node.js for the offline redirect tests. You don't need API keys. Leave `OPENAI_API_KEY` unset and omit the `ai` extra for offline work.
+Swelist requires Python 3.12 or newer. Use 3.12 to match [CI](.github/workflows/ci.yml). Install Node.js for the offline redirect tests. You don't need API keys. Leave `OPENAI_API_KEY` unset and omit the `ai` extra for offline work.
 
 Use uv 0.14.0. If needed, install the pinned, hash-checked uv wheel in a separate bootstrap environment. These examples use a Unix shell.
 
@@ -58,7 +58,7 @@ uv build --offline --no-build-isolation
 uv run --locked --offline python -m twine check dist/*
 ```
 
-The published package still supports Python 3.7. On 3.7.17, pip rejects `uv_build==0.14.0` because it requires Python 3.8 or newer. We keep `setuptools.build_meta` for source installs. The lock selects setuptools 68.0.0 on 3.7 and 84.2.1 on 3.12. Editable installs need the `build` group even with `--no-dev`. CI tests the wheel separately with only runtime and résumé dependencies.
+The PEP 517 backend is `uv_build`, pinned to the same version as uv. The build group locks its wheel for tools that use the PEP 517 interface directly. CI tests the installed wheel outside the checkout with only runtime and résumé dependencies.
 
 ### Update dependencies
 

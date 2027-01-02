@@ -2,14 +2,10 @@
 
 import re
 import shlex
+import tomllib
 from pathlib import Path
 
 import pytest
-
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
 
 ROOT = Path(__file__).parents[1]
 CI = (ROOT / ".github/workflows/ci.yml").read_text()
@@ -28,6 +24,14 @@ def test_ci_installs_only_hashed_wheels():
     assert "--no-default-groups --no-install-project --extra resume" in CI
 
 
+def test_minimum_python_matches_lint_and_ci():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert project["project"]["requires-python"] == ">=3.12"
+    assert project["tool"]["ruff"]["target-version"] == "py312"
+    assert '"3.12"' in next(line for line in CI.splitlines() if "python-version: [" in line)
+    assert 'python-version: "3.12"' in RELEASE
+
+
 def test_locked_wheels_and_build_tools():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     uv = project["tool"]["uv"]
@@ -37,6 +41,8 @@ def test_locked_wheels_and_build_tools():
     assert bootstrap[0] == "uv" + uv["required-version"]
     assert any(re.fullmatch("--hash=sha256:[0-9a-f]{64}", arg) for arg in bootstrap)
     assert project["build-system"]["requires"] == project["dependency-groups"]["build"]
+    assert project["build-system"]["requires"] == ["uv_build" + uv["required-version"]]
+    assert project["build-system"]["build-backend"] == "uv_build"
 
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
     assert lock["requires-python"] == project["project"]["requires-python"]
@@ -68,7 +74,8 @@ def test_only_release_publisher_can_request_identity():
     assert "types: [published]" in build
     assert "id-token: write" in publish
     assert "name: pypi" in publish
-    assert "name: release-dists" in build and "name: release-dists" in publish
+    assert "name: release-dists" in build
+    assert "name: release-dists" in publish
     assert "needs.release-build.outputs.digest" in publish
     assert publish.index('test "$digest" = "$EXPECTED"') < publish.index("pypa/gh-action-pypi-publish@")
     assert "packages-dir: dist/" in publish

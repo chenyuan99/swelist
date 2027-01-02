@@ -33,6 +33,8 @@ See how Mina finds the exact PDF she sent so she can prepare for her interview.
 
 ## Installation
 
+Swelist requires Python 3.12 or newer.
+
 ```bash
 pip install swelist
 ```

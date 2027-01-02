@@ -1,16 +1,10 @@
 import os
-from typing import Optional
+from typing import Annotated, Optional
 
 import typer
 from rich import print
 from rich.markdown import Markdown
 from rich.panel import Panel
-
-try:
-    from typing import Annotated
-except ImportError:  # Python 3.7 and 3.8
-    from typing_extensions import Annotated
-
 
 jobgpt_app = typer.Typer(
     name="jobgpt",

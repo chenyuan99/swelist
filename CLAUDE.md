@@ -27,7 +27,7 @@ swelist resume --help           # local versions, RenderCV PDFs and submission r
 swelist profile report          # generate an HTML career profile from profile.md
 ```
 
-Use Python 3.9–3.12 for development. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the
+Use Python 3.12 or newer for development. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the
 hashed uv bootstrap, Python 3.12 résumé suite and distribution checks. Edit dependencies
 in `pyproject.toml`, run `uv lock` and refresh both generated skill compatibility exports.
 Keep builds offline with the locked build tools.
