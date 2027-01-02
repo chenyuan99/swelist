@@ -68,6 +68,40 @@ def test_workflows_use_locked_uv(workflow):
             assert "--no-build" in shlex.split(line)
 
 
+def test_coverage_token_is_confined_to_trusted_reporting():
+    before, report = CI.split("\n  coverage:\n")
+    report, after = report.split("\n  lint:\n")
+    assert "secrets." not in before + after
+    assert "pull_request_target" not in CI
+    assert "needs: test" in report
+    assert "permissions: {}" in report
+    assert "github.repository == 'chenyuan99/swelist'" in report
+    assert "github.event_name == 'push' && github.ref == 'refs/heads/main'" in report
+    assert "github.event_name == 'pull_request'" in report
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in report
+    assert "github.event.pull_request.user.type == 'User'" in report
+    assert "github.actor != 'dependabot[bot]'" in report
+    assert "github.event.pull_request.author_association" in report
+    assert re.findall(r"uses: (.+?)@", report) == ["actions/download-artifact", "codecov/codecov-action"]
+    assert report.count("secrets.") == 1
+    assert "token: ${{ secrets.CODECOV_TOKEN }}" in report
+
+
+def test_coverage_handoff_uses_one_raw_report_and_the_tested_commit():
+    test, report = CI.split("\n  coverage:\n")
+    assert "path: coverage.xml" in test
+    assert "archive: false" in test
+    assert "if-no-files-found: error" in test
+    assert "name: coverage.xml" in report
+    assert "skip-decompress: true" in report
+    assert "files: coverage.xml" in report
+    assert "disable_search: true" in report
+    assert "plugins: noop" in report
+    assert "fail_ci_if_error: true" in report
+    assert "override_commit: ${{ github.event.pull_request.head.sha || github.sha }}" in report
+    assert "override_pr: ${{ github.event.pull_request.number }}" in report
+
+
 def test_only_release_publisher_can_request_identity():
     build, publish = RELEASE.split("  pypi-publish:", 1)
     assert "id-token:" not in CI + build

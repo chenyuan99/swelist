@@ -9,6 +9,7 @@ a set of Claude Code skills for managing job applications via Gmail and Notion.
 
 ```bash
 uv sync --locked --python 3.12
+uv pip check --python .venv/bin/python
 uv run --locked ruff check
 uv run --locked ruff format --check
 uv run --locked python -m pytest --cov-report=xml
@@ -30,7 +31,7 @@ swelist profile report          # generate an HTML career profile from profile.m
 Use Python 3.12 or newer for development. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the
 hashed uv bootstrap, Python 3.12 résumé suite and distribution checks. Edit dependencies
 in `pyproject.toml`, run `uv lock` and refresh both generated skill compatibility exports.
-Keep builds offline with the locked build tools.
+Use `uv run --locked ruff format` to apply formatting locally. Keep builds offline with the locked build tools.
 
 For ClawHub updates, edit `.github/clawhub/package.json`, then run
 `npm install --package-lock-only --ignore-scripts` and `npm ci --ignore-scripts` in that
@@ -158,11 +159,13 @@ Keep `OPENAI_API_KEY` unset and omit the `ai` extra to skip live tests in `test_
 
 ## Publishing
 
-Keep the package version in `pyproject.toml` and `swelist/main.py` in sync. Update
+Keep the package version in `pyproject.toml` and `swelist/main.py` in sync. Run
+`uv lock` after bumping the version and commit the updated `uv.lock`. Update
 the version test and release link in `docs/index.html`. Publishing a GitHub
 release (tag `vX.Y.Z`) triggers `.github/workflows/python-publish.yml`, which
 builds and checks the wheel and sdist, then publishes via PyPI trusted publishing.
-A push to main touching `skills/**` separately triggers ClawHub sync.
+A push to main touching `skills/**` independently triggers authenticated
+`clawhub sync --all --bump patch` for all discovered skills, even for documentation edits.
 
 ---
 

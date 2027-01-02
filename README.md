@@ -33,7 +33,11 @@ See how Mina finds the exact PDF she sent so she can prepare for her interview.
 
 ## Installation
 
-Swelist requires Python 3.12 or newer.
+The current source requires Python 3.12 or newer. [Swelist 0.1.13 on PyPI](https://pypi.org/project/swelist/0.1.13/)
+still declares Python 3.7 or newer. If you use an older interpreter, upgrade to Python 3.12+ and create a fresh
+virtual environment before [working from source](CONTRIBUTING.md#work-on-python-code).
+
+To install the published release, run
 
 ```bash
 pip install swelist

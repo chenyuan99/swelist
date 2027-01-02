@@ -33,18 +33,20 @@ From the repository root, sync the editable package and development tools into `
 
 ```sh
 uv sync --locked --python 3.12
-uv pip check
+uv pip check --python .venv/bin/python
 uv run --locked ruff check
 uv run --locked ruff format --check
 uv run --locked python -m compileall -q swelist tests
 uv run --locked python -m pytest --cov-report=xml
 ```
 
-For the full résumé rendering and archive tests, CI uses Python 3.12 on Ubuntu 24.04 x86-64. Keep the extra and PDF test group on both commands.
+To apply formatting locally, run `uv run --locked ruff format` and review the diff. CI checks formatting without rewriting files.
+
+For the full résumé rendering and archive tests, CI uses Python 3.12 on Ubuntu 24.04 x86-64. Keep the extra and PDF test group on the sync and test commands.
 
 ```sh
 uv sync --locked --extra resume --group pdf
-uv pip check
+uv pip check --python .venv/bin/python
 uv run --locked --extra resume --group pdf python -m pytest --cov-report=xml
 ```
 
@@ -62,7 +64,7 @@ The PEP 517 backend is `uv_build`, pinned to the same version as uv. The build g
 
 ### Update dependencies
 
-Edit `pyproject.toml` and run `uv lock` deliberately. Keep the build group aligned with `build-system.requires`. Review and commit `uv.lock`. Normal sync and run commands use `--locked` so stale locks fail. Dependency builds are disabled to require wheels. Keep the uv version and bootstrap hashes in `.github/uv.txt` in sync with `tool.uv.required-version`.
+After changing dependencies or bumping the package version in `pyproject.toml`, run `uv lock`. Keep the build group aligned with `build-system.requires`. Review and commit `uv.lock`. Normal sync and run commands use `--locked` so stale locks fail. Dependency builds are disabled to require wheels. Keep the uv version and bootstrap hashes in `.github/uv.txt` in sync with `tool.uv.required-version`.
 
 The existing Swelist skill uses two pip files for its source-install fallback. Regenerate both from the lock after dependency changes. CI checks these exports for drift.
 
@@ -85,6 +87,8 @@ The static site lives under `docs/`. Run `uv run --locked python -m pytest tests
 4. Link related issues and add screenshots for visual changes when useful.
 5. Confirm generated files are intentional and remove local build output or unrelated edits.
 6. Respond to review feedback and ensure required CI checks pass before merging.
+
+A push to `main` that changes `skills/**`, including a documentation edit, triggers the [ClawHub workflow](.github/workflows/publish-skills.yml). It runs `clawhub sync --all --bump patch` across all discovered skills independently of CI. Review the publication scope before merging.
 
 Follow the [pull request checks](AGENTS.md#pull-request-checks) for hosted SonarQube analysis and required CI checks.
 
