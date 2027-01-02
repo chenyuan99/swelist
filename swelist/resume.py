@@ -12,8 +12,8 @@ import typer
 
 from swelist import resume_bank as bank
 from swelist import resume_bundle as bundle
-from swelist.resume_pdf_check import verify_pdf
 from swelist import resume_store as store
+from swelist.resume_pdf_check import verify_pdf
 from swelist.resume_render import render
 from swelist.tracker import DB_HELP, DEFAULT_DB
 

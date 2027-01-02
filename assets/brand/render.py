@@ -27,9 +27,7 @@ def main() -> None:
     for size in (16, 32, 48):
         svg("owlffer.svg", size, f"favicon-{size}.png")
     small = [Image.open(BRAND / f"favicon-{size}.png") for size in (16, 32)]
-    Image.open(BRAND / "favicon-48.png").save(
-        BRAND / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=small
-    )
+    Image.open(BRAND / "favicon-48.png").save(BRAND / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=small)
     # iOS rounds its own corners, so the Apple touch icon uses the full-bleed variant.
     svg("owlffer-maskable.svg", 180, "apple-touch-icon.png")
     # Larger sizes show the unchanged calm portrait.
@@ -37,8 +35,14 @@ def main() -> None:
     portrait.resize((512, 512), Image.LANCZOS).save(BRAND / "owlffer-512.png", optimize=True)
     svg("social-preview.svg", 1280, "social-preview.png", height=640)
 
-    for name in ("owlffer.svg", "favicon.ico", "favicon-16.png", "favicon-32.png",
-                 "apple-touch-icon.png", "social-preview.png"):
+    for name in (
+        "owlffer.svg",
+        "favicon.ico",
+        "favicon-16.png",
+        "favicon-32.png",
+        "apple-touch-icon.png",
+        "social-preview.png",
+    ):
         shutil.copyfile(BRAND / name, DOCS / name)
 
 

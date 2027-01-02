@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  UV_PYTHON_DOWNLOADS: never
+
 jobs:
   test:
     # Keep the 3.12 check name and run the full renderer and archive suite.
@@ -27,40 +30,44 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
-    - name: Install locked wheels
+    - name: Install uv and sync locked wheels with RenderCV and PDF test tools
       run: |
-        python -m pip install --only-binary :all: --require-hashes -r .github/requirements-ci.txt
-
-    - name: Install locked RenderCV and PDF test tools
-      run: |
-        python -m pip install --only-binary :all: --require-hashes -r .github/requirements-resume.txt
+        python -m pip install --only-binary :all: --require-hashes -r .github/uv.txt
+        uv sync --locked --no-build --extra resume --group pdf
 
     - name: Run tests with coverage
       run: |
-        python -m pip check
-        python -m pytest --cov-report=xml
+        uv pip check
+        uv run --locked --extra resume --group pdf python -m pytest --cov-report=xml
 
-    - name: Upload coverage reports to Codecov
-      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+    - name: Save the coverage report
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        slug: chenyuan99/swelist
-        files: coverage.xml
+        path: coverage.xml
+        archive: false
+        if-no-files-found: error
+        retention-days: 1
 
     - name: Check package build
       run: |
-        python -m build --no-isolation
-        python -m twine check dist/*
+        mkdir dist
+        uv build --offline --no-build-isolation
+        uv run --locked --offline python -m twine check dist/*
 
     - name: Render with the installed wheel outside the checkout
       run: |
+        export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/smoke"
+        uv sync --locked --no-build --no-default-groups --no-install-project --extra resume
         # Install exactly the local build without a resolver or network access.
         wheel=$(realpath dist/*.whl)
         digest=$(sha256sum "$wheel" | cut -d' ' -f1)
         printf '%s --hash=sha256:%s\n' "$wheel" "$digest" > "$RUNNER_TEMP/wheel.txt"
-        python -m pip install --only-binary :all: --require-hashes --no-index --no-deps -r "$RUNNER_TEMP/wheel.txt"
+        source "$UV_PROJECT_ENVIRONMENT/bin/activate"
+        uv pip install --only-binary :all: --require-hashes --no-index --no-deps -r "$RUNNER_TEMP/wheel.txt"
+        uv pip check
         cd "$RUNNER_TEMP"
         export HOME="$(mktemp -d)"
+        swelist --version
         swelist resume import sample "$GITHUB_WORKSPACE/tests/fixtures/rendercv/rich.yml"
         swelist resume render sample "$HOME/sample.pdf"
         test -s "$HOME/sample.pdf"
@@ -71,6 +78,53 @@ jobs:
         swelist resume bundle import "$HOME/receipt.zip" --application "Example — Developer" --create-application --db "$HOME/restored.db"
         swelist resume artifact 1 "$HOME/recovered.pdf" --db "$HOME/restored.db"
         cmp "$HOME/sample.pdf" "$HOME/recovered.pdf"
+
+  coverage:
+    needs: test
+    # Keep credentials off the test runner and out of fork and bot runs.
+    if: >-
+      github.repository == 'chenyuan99/swelist' &&
+      github.actor != 'dependabot[bot]' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.base.ref == 'main' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.type == 'User' &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association)))
+    runs-on: ubuntu-24.04
+    permissions: {}
+    env:
+      COVERAGE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+    - name: Download only the raw report from this run
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: coverage.xml
+        skip-decompress: true
+
+    - name: Require a nonempty report
+      run: test -f coverage.xml && test -s coverage.xml
+
+    - name: Index tracked paths for Codecov without checking out source
+      # Codecov uses git ls-files to resolve package-relative paths in the XML.
+      run: |
+        git init --quiet
+        git fetch --no-tags --depth=1 --filter=blob:none https://github.com/chenyuan99/swelist.git "$COVERAGE_SHA"
+        git read-tree "$COVERAGE_SHA"
+        git ls-files --error-unmatch swelist/__init__.py
+
+    - name: Upload coverage reports to Codecov
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        slug: chenyuan99/swelist
+        override_commit: ${{ env.COVERAGE_SHA }}
+        override_pr: ${{ github.event.pull_request.number }}
+        files: coverage.xml
+        disable_search: true
+        plugins: noop
+        cleanup: true
+        fail_ci_if_error: true
 
   lint:
     runs-on: ubuntu-latest
@@ -84,7 +138,16 @@ jobs:
       with:
         python-version: "3.12"
 
-    - run: python -m compileall -q swelist tests
+    - name: Check Python and the skill's generated compatibility exports
+      shell: bash
+      run: |
+        python -m pip install --only-binary :all: --require-hashes -r .github/uv.txt
+        uv sync --locked --no-build
+        uv run --locked ruff check
+        uv run --locked ruff format --check
+        uv run --locked python -m compileall -q swelist tests
+        uv export --locked --only-group build | diff -u .github/requirements-ci.txt -
+        uv export --locked --no-default-groups --no-emit-project --extra resume | diff -u .github/requirements-resume.txt -
 
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:

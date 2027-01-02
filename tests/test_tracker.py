@@ -1,12 +1,11 @@
 import json
 import os
 import sqlite3
-import tempfile
 
 import pytest
 from typer.testing import CliRunner
 
-from swelist.tracker import DEFAULT_DB, INIT_SQL, tracker_app
+from swelist.tracker import INIT_SQL, tracker_app
 
 runner = CliRunner()
 
@@ -89,13 +88,21 @@ class TestTrackerList:
 
 class TestTrackerAdd:
     def test_add_new(self, db_path):
-        result = runner.invoke(tracker_app, [
-            "add", "Stripe — Backend Engineer",
-            "--status", "In progress",
-            "--job-id", "S789",
-            "--applied-on", "2026-05-01",
-            "--db", db_path,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "add",
+                "Stripe — Backend Engineer",
+                "--status",
+                "In progress",
+                "--job-id",
+                "S789",
+                "--applied-on",
+                "2026-05-01",
+                "--db",
+                db_path,
+            ],
+        )
         assert result.exit_code == 0
         assert "Added" in result.output
         conn = sqlite3.connect(db_path)
@@ -106,11 +113,17 @@ class TestTrackerAdd:
         assert row[2] == "S789"
 
     def test_add_duplicate_skips(self, populated_db):
-        result = runner.invoke(tracker_app, [
-            "add", "Amazon — SDE, AWS",
-            "--status", "Rejected",
-            "--db", populated_db,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "add",
+                "Amazon — SDE, AWS",
+                "--status",
+                "Rejected",
+                "--db",
+                populated_db,
+            ],
+        )
         assert result.exit_code == 0
         assert "Skipped" in result.output
         conn = sqlite3.connect(populated_db)
@@ -119,11 +132,17 @@ class TestTrackerAdd:
         assert row[0] == "In progress"  # unchanged
 
     def test_add_invalid_status(self, db_path):
-        result = runner.invoke(tracker_app, [
-            "add", "Acme — Engineer",
-            "--status", "Pending",
-            "--db", db_path,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "add",
+                "Acme — Engineer",
+                "--status",
+                "Pending",
+                "--db",
+                db_path,
+            ],
+        )
         assert result.exit_code == 1
         assert "Invalid status" in result.output
 
@@ -138,11 +157,17 @@ class TestTrackerAdd:
 
 class TestTrackerUpdate:
     def test_update_status(self, populated_db):
-        result = runner.invoke(tracker_app, [
-            "update", "Amazon — SDE, AWS",
-            "--status", "Rejected",
-            "--db", populated_db,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "update",
+                "Amazon — SDE, AWS",
+                "--status",
+                "Rejected",
+                "--db",
+                populated_db,
+            ],
+        )
         assert result.exit_code == 0
         assert "Updated" in result.output
         conn = sqlite3.connect(populated_db)
@@ -151,12 +176,19 @@ class TestTrackerUpdate:
         assert row[0] == "Rejected"
 
     def test_update_with_notes(self, populated_db):
-        result = runner.invoke(tracker_app, [
-            "update", "Google — Software Engineer",
-            "--status", "In progress",
-            "--notes", "Recruiter reached out",
-            "--db", populated_db,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "update",
+                "Google — Software Engineer",
+                "--status",
+                "In progress",
+                "--notes",
+                "Recruiter reached out",
+                "--db",
+                populated_db,
+            ],
+        )
         assert result.exit_code == 0
         conn = sqlite3.connect(populated_db)
         row = conn.execute("SELECT status, notes FROM applications WHERE name='Google — Software Engineer'").fetchone()
@@ -165,20 +197,32 @@ class TestTrackerUpdate:
         assert row[1] == "Recruiter reached out"
 
     def test_update_not_found(self, db_path):
-        result = runner.invoke(tracker_app, [
-            "update", "Nonexistent — Role",
-            "--status", "Rejected",
-            "--db", db_path,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "update",
+                "Nonexistent — Role",
+                "--status",
+                "Rejected",
+                "--db",
+                db_path,
+            ],
+        )
         assert result.exit_code == 1
         assert "Not found" in result.output
 
     def test_update_invalid_status(self, populated_db):
-        result = runner.invoke(tracker_app, [
-            "update", "Amazon — SDE, AWS",
-            "--status", "Pending",
-            "--db", populated_db,
-        ])
+        result = runner.invoke(
+            tracker_app,
+            [
+                "update",
+                "Amazon — SDE, AWS",
+                "--status",
+                "Pending",
+                "--db",
+                populated_db,
+            ],
+        )
         assert result.exit_code == 1
         assert "Invalid status" in result.output
 

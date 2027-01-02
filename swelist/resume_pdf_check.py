@@ -30,8 +30,13 @@ def _run(command, args, folder, output):
     try:
         with output.open("wb") as target:
             result = subprocess.run(
-                [executable, *args], cwd=folder, env=env, stdin=subprocess.DEVNULL,
-                stdout=target, stderr=subprocess.DEVNULL, timeout=30,
+                [executable, *args],
+                cwd=folder,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=target,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
             )
     except subprocess.TimeoutExpired:
         raise ValueError("PDF inspection timed out. Check the file locally.") from None

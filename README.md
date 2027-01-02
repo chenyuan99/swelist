@@ -33,6 +33,12 @@ See how Mina finds the exact PDF she sent so she can prepare for her interview.
 
 ## Installation
 
+The current source requires Python 3.12 or newer. [Swelist 0.1.13 on PyPI](https://pypi.org/project/swelist/0.1.13/)
+still declares Python 3.7 or newer. If you use an older interpreter, upgrade to Python 3.12+ and create a fresh
+virtual environment before [working from source](CONTRIBUTING.md#work-on-python-code).
+
+To install the published release, run
+
 ```bash
 pip install swelist
 ```
@@ -303,7 +309,7 @@ import subprocess
 import json
 
 # Get job postings
-output = subprocess.run(['swelist', 'run', '--role', 'internship'], capture_output=True, text=True)
+output = subprocess.run(["swelist", "run", "--role", "internship"], capture_output=True, text=True)
 
 # Parse into structured JSON
 jobs = []

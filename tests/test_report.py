@@ -146,14 +146,14 @@ class TestRenderHtml:
         html = render_html(rows, stats)
         assert html.startswith("<!doctype html>")
         assert "cdn.jsdelivr.net/npm/chart.js" in html
-        assert html.count('<tr data-status') == 4
+        assert html.count("<tr data-status") == 4
         assert "Amazon" in html
         assert "—" in html  # em dash preserved, not mangled
 
     def test_render_html_empty_state(self):
         html = render_html([], compute_stats([]))
         assert "No applications tracked yet" in html
-        assert '<tr data-status' not in html
+        assert "<tr data-status" not in html
 
     def test_render_html_link_only_rendered_when_http(self, full_schema_db):
         rows = fetch_rows(full_schema_db)

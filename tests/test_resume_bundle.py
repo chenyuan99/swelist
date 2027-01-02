@@ -104,21 +104,9 @@ def test_mapping_create_and_version_conflict_rollback(archive):
     assert len(_rows("fresh.db", "applications")) == 1
 
 
-@pytest.mark.parametrize("mutation", ["bytes", "extra", "traversal", "compressed", "missing", "duplicate", "bad-json", "bad-date",
-                                      "bad-id", "bad-version", "slash", "bad-sha", "symlink", "oversize"])
-def test_reject_malformed_bundle_before_import(archive, mutation):
-    with zipfile.ZipFile("one.zip") as file:
-        members = {name: file.read(name) for name in file.namelist()}
+def _corrupt_manifest(members, mutation):
     manifest = json.loads(members["manifest.json"])
-    if mutation == "bytes":
-        members["submitted.bin"] += b"!"
-    elif mutation == "extra":
-        members["extra"] = b"x"
-    elif mutation == "traversal":
-        members["../escape"] = members.pop("source.bin")
-    elif mutation == "missing":
-        del members["source.bin"]
-    elif mutation == "bad-date":
+    if mutation == "bad-date":
         manifest["submission"]["submitted_on"] = "9999-01-01"
     elif mutation == "bad-id":
         manifest["receipt_id"] = "bad"
@@ -128,12 +116,47 @@ def test_reject_malformed_bundle_before_import(archive, mutation):
         manifest["source"]["filename"] = "../sent.txt"
     elif mutation == "bad-sha":
         manifest["source"]["sha256"] = "a" * 64
-    elif mutation == "oversize":
-        members["source.bin"] = b"x" * (bundle.FILE_LIMIT + 1)
     members["manifest.json"] = json.dumps(manifest).encode()
     if mutation == "bad-json":
         members["manifest.json"] = b'{"schema_version":1,"schema_version":1}'
-    with zipfile.ZipFile("broken.zip", "w", compression=zipfile.ZIP_DEFLATED if mutation == "compressed" else zipfile.ZIP_STORED) as file:
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "bytes",
+        "extra",
+        "traversal",
+        "compressed",
+        "missing",
+        "duplicate",
+        "bad-json",
+        "bad-date",
+        "bad-id",
+        "bad-version",
+        "slash",
+        "bad-sha",
+        "symlink",
+        "oversize",
+    ],
+)
+def test_reject_malformed_bundle_before_import(archive, mutation):
+    with zipfile.ZipFile("one.zip") as file:
+        members = {name: file.read(name) for name in file.namelist()}
+    if mutation == "bytes":
+        members["submitted.bin"] += b"!"
+    elif mutation == "extra":
+        members["extra"] = b"x"
+    elif mutation == "traversal":
+        members["../escape"] = members.pop("source.bin")
+    elif mutation == "missing":
+        del members["source.bin"]
+    elif mutation == "oversize":
+        members["source.bin"] = b"x" * (bundle.FILE_LIMIT + 1)
+    _corrupt_manifest(members, mutation)
+    with zipfile.ZipFile(
+        "broken.zip", "w", compression=zipfile.ZIP_DEFLATED if mutation == "compressed" else zipfile.ZIP_STORED
+    ) as file:
         for name, data in members.items():
             if mutation == "symlink" and name == "source.bin":
                 info = zipfile.ZipInfo(name)
@@ -192,6 +215,7 @@ def test_rendered_pdf_roundtrip_and_optional_readability(tmp_path, monkeypatch):
     assert Path("restored.pdf").read_bytes() == submitted
     if shutil.which("pdfinfo") and shutil.which("pdftotext"):
         from pypdf import PdfReader
+
         phrase = PdfReader(io.BytesIO(submitted)).pages[0].extract_text().splitlines()[0]
         Path("expected.txt").write_text(phrase)
         result = json.loads(invoke("resume", "verify", "pdf.zip", "--max-pages", 1, "--expect-text", "expected.txt"))
@@ -204,8 +228,9 @@ def test_rendered_pdf_roundtrip_and_optional_readability(tmp_path, monkeypatch):
 
 
 def test_optional_pdf_check_failures(tmp_path, monkeypatch):
-    from swelist import resume_pdf_check as check
     import subprocess
+
+    from swelist import resume_pdf_check as check
 
     with pytest.raises(ValueError, match="positive page"):
         check.verify_pdf(b"%PDF-1.7", max_pages=0)
@@ -234,6 +259,7 @@ def test_optional_pdf_check_failures(tmp_path, monkeypatch):
         def run(*args, **kwargs):
             kwargs["stdout"].write(output)
             return subprocess.CompletedProcess(args, code)
+
         return run
 
     monkeypatch.setattr(check.subprocess, "run", completed(b"", code=1))
@@ -386,7 +412,11 @@ def rendered_envelope(archive):
     # Synthetic envelope tests storage, not PDF readability or real rendering.
     manifest, _, _ = bundle.read(Path("one.zip"))
     args = _with_artifacts(
-        manifest, "draft.yaml", b"cv: {}\n", "sent.pdf", b"%PDF-1.7\nfictional envelope\n%%EOF",
+        manifest,
+        "draft.yaml",
+        b"cv: {}\n",
+        "sent.pdf",
+        b"%PDF-1.7\nfictional envelope\n%%EOF",
     )
     Path("rendered.zip").write_bytes(bundle.pack(*args))
     _import("rendered.zip", app_name="Example — Developer", fail=True)
@@ -429,6 +459,7 @@ def test_export_rejects_database_metadata_drift(archive, statement, expected):
 
 def test_cli_pdf_verification_uses_isolated_environment(rendered_envelope, monkeypatch):
     import subprocess
+
     from swelist import resume_pdf_check as check
 
     monkeypatch.setenv("SYSTEMROOT", "C:/Windows")

@@ -75,6 +75,21 @@ def test_explicit_order_unicode_and_private_evidence(bank, monkeypatch):
     assert json.loads(invoke("bank", "list", "--tag", "web api"))["id"] == "api-reliability"
 
 
+def _corrupt_recipe(recipe, case):
+    if case == "unknown-entry":
+        recipe[0]["entry"] = "missing"
+    elif case == "duplicate-entry":
+        recipe.append(recipe[0])
+    elif case == "unknown-achievement":
+        recipe[0]["achievements"] = ["missing"]
+    elif case == "cross-entry":
+        recipe[1]["achievements"] = ["api-reliability"]
+    elif case == "duplicate-selection":
+        recipe[0]["achievements"] *= 2
+    elif case == "bad-type":
+        recipe[0]["achievements"] = {}
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -93,18 +108,8 @@ def test_explicit_order_unicode_and_private_evidence(bank, monkeypatch):
 )
 def test_bad_banks_fail_without_writing(bank, case):
     d = copy.deepcopy(resume_bank.STARTER)
-    recipe = d["recipes"]["backend"]
-    if case == "unknown-entry":
-        recipe[0]["entry"] = "missing"
-    elif case == "duplicate-entry":
-        recipe.append(recipe[0])
-    elif case == "unknown-achievement":
-        recipe[0]["achievements"] = ["missing"]
-    elif case == "cross-entry":
-        recipe[1]["achievements"] = ["api-reliability"]
-    elif case == "duplicate-selection":
-        recipe[0]["achievements"] *= 2
-    elif case == "duplicate-id":
+    _corrupt_recipe(d["recipes"]["backend"], case)
+    if case == "duplicate-id":
         d["entries"][0]["achievements"].append(d["entries"][0]["achievements"][0])
     elif case == "wrong-schema":
         d["schema_version"] = True
@@ -114,8 +119,6 @@ def test_bad_banks_fail_without_writing(bank, case):
         d["entries"][0]["entry"]["evidence"] = "PRIVATE_SECRET_TEST_CANARY"
     elif case == "empty-recipe":
         d["recipes"]["data"] = []
-    elif case == "bad-type":
-        recipe[0]["achievements"] = {}
     bank.write_text(json.dumps(d))
     before = bank.read_bytes()
     error = invoke("assemble", "--recipe", "backend", "--output", "bad.yaml", fail=True)

@@ -18,6 +18,10 @@ permissions:
 jobs:
   release-build:
     runs-on: ubuntu-24.04
+    env:
+      UV_PYTHON_DOWNLOADS: never
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,23 +31,32 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: .github/requirements-ci.txt
 
-      - name: Install locked wheels
+      - name: Install uv and sync locked wheels
         run: |
-          python -m pip install --only-binary :all: --require-hashes -r .github/requirements-ci.txt
+          python -m pip install --only-binary :all: --require-hashes -r .github/uv.txt
+          uv sync --locked --no-build
+          uv pip check
 
-      - name: Build release distributions
+      - name: Build and verify release distributions
+        id: verify
+        shell: bash
         run: |
-          python -m build --no-isolation
-          python -m twine check dist/*
+          mkdir dist
+          uv build --offline --no-build-isolation --no-create-gitignore
+          shopt -s dotglob
+          files=(dist/*)
+          test "${#files[@]}" -eq 2
+          uv run --locked --offline python -m twine check dist/*.whl dist/*.tar.gz
+          digest=$(sha256sum dist/*.whl dist/*.tar.gz | sha256sum | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
       - name: Upload distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-dists
           path: dist/
+          if-no-files-found: error
 
   pypi-publish:
     runs-on: ubuntu-latest
@@ -62,6 +75,17 @@ jobs:
         with:
           name: release-dists
           path: dist/
+
+      - name: Verify the exact files checked by the build job
+        shell: bash
+        env:
+          EXPECTED: ${{ needs.release-build.outputs.digest }}
+        run: |
+          shopt -s dotglob
+          files=(dist/*)
+          test "${#files[@]}" -eq 2
+          digest=$(sha256sum dist/*.whl dist/*.tar.gz | sha256sum | cut -d' ' -f1)
+          test "$digest" = "$EXPECTED"
 
       - name: Publish release distributions to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

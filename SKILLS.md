@@ -175,7 +175,7 @@ Example:
 
 ## Environment Requirements for `swelist run`
 
--   Tested with Python 3.9–3.12
+-   Python 3.12 or newer
 -   Internet access
 -   Supported on macOS, Linux, Windows
 
@@ -378,7 +378,7 @@ swelist jobgpt behavioral "Describe your biggest failure and how you learned fro
 
 ## Environment Requirements
 
--   Tested with Python 3.9–3.12
+-   Python 3.12 or newer
 -   Install the optional dependencies with `pip install 'swelist[ai]'`
 -   OpenAI API key (`OPENAI_API_KEY`)
 -   Internet access for API calls
