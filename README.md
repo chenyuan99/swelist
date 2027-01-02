@@ -303,7 +303,7 @@ import subprocess
 import json
 
 # Get job postings
-output = subprocess.run(['swelist', 'run', '--role', 'internship'], capture_output=True, text=True)
+output = subprocess.run(["swelist", "run", "--role", "internship"], capture_output=True, text=True)
 
 # Parse into structured JSON
 jobs = []

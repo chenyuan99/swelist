@@ -132,9 +132,9 @@ def _table_rows_html(rows: "list[dict]") -> str:
         notes_html = f'<span title="{escape(notes)}">{_e(notes_short)}</span>' if notes else "—"
 
         out.append(
-            "<tr data-status=\"{bucket}\" data-company=\"{company}\">"
+            '<tr data-status="{bucket}" data-company="{company}">'
             "<td>{applied_on}</td><td>{company_disp}</td><td>{role}</td>"
-            "<td><span class=\"pill\" style=\"background:{color}\">{bucket}</span></td>"
+            '<td><span class="pill" style="background:{color}">{bucket}</span></td>'
             "<td>{next_action}</td><td>{tags}</td><td>{interview_date}</td>"
             "<td>{notes}</td><td>{link}</td></tr>".format(
                 bucket=escape(r["bucket"]),
@@ -183,7 +183,7 @@ def render_html(rows: "list[dict]", stats: dict) -> str:
     }
 
     if stats["total"] == 0:
-        body_main = "<p class=\"empty\">No applications tracked yet. Run <code>swelist tracker add</code> to get started.</p>"
+        body_main = '<p class="empty">No applications tracked yet. Run <code>swelist tracker add</code> to get started.</p>'
     else:
         body_main = f"""
 <section class="cards">{stat_cards}</section>

@@ -4,7 +4,6 @@ import sys
 import time
 from datetime import datetime
 from enum import Enum
-from typing import Annotated
 
 import typer
 from rich import print
@@ -14,6 +13,11 @@ from swelist.offerplus import available, listings, save
 from swelist.profile_cli import profile_app
 from swelist.resume import resume_app
 from swelist.tracker import tracker_app
+
+try:
+    from typing import Annotated
+except ImportError:  # Python 3.7 and 3.8
+    from typing_extensions import Annotated
 
 
 class Role(str, Enum):
@@ -62,7 +66,7 @@ def get_newgrad_count():
     return _listing_count(Role.newgrad)
 
 
-def _matches_location(place: str, queries: list[str]) -> bool:
+def _matches_location(place: str, queries: "list[str]") -> bool:
     # State codes match the suffix. Other filters match part of a city or country.
     place = place.lower()
     return any(place.endswith(query) if len(query) == 2 else query in place for query in queries)

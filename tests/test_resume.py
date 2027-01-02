@@ -10,7 +10,6 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from swelist import resume_render
 from swelist.main import app
 
 FIXTURES = Path(__file__).parent / "fixtures" / "rendercv"
@@ -126,7 +125,7 @@ def test_submission_requires_matching_version_file_date_and_application(cli):
 
 
 def test_missing_or_wrong_renderer_does_not_save(cli, monkeypatch):
-    monkeypatch.setattr(resume_render.metadata, "version", lambda _: "2.7")
+    monkeypatch.setattr("importlib.metadata.version", lambda _: "2.7")
     assert "swelist[resume]" in cli("save", "bad", FIXTURES / "simple.yaml", fail=True)
     assert not cli("list")
 

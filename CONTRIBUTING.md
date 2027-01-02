@@ -17,37 +17,65 @@ cd swelist
 git checkout -b your-change
 ```
 
-Install dependencies only for the area you are changing. The [CI workflow](.github/workflows/ci.yml) uses Python 3.12 and installs dependencies from locked, hashed wheels.
-
 ## Work on Python code
 
-Create and activate a virtual environment, then install the requirements for the code you are changing.
+Use Python 3.12 to match [CI](.github/workflows/ci.yml). The base test suite also runs on 3.9–3.11. Install Node.js for the offline redirect tests. You don't need API keys. Leave `OPENAI_API_KEY` unset and omit the `ai` extra for offline work.
+
+Use uv 0.14.0. If needed, install the pinned, hash-checked uv wheel in a separate bootstrap environment. These examples use a Unix shell.
 
 ```sh
 python3.12 -m venv venv
-source venv/bin/activate
-python -m pip install --only-binary :all: --require-hashes -r .github/requirements-ci.txt
+venv/bin/python -m pip install --only-binary :all: --require-hashes -r .github/uv.txt
+export PATH="$PWD/venv/bin:$PATH"
 ```
 
-For the full résumé rendering and archive tests, CI also installs the following dependencies on Ubuntu 24.04. This lock file targets Linux x86-64.
+From the repository root, sync the editable package and development tools into `.venv`. Ruff 0.17.8 checks style, imports, complexity and formatting. Run both checks before pushing.
 
 ```sh
-python -m pip install --only-binary :all: --require-hashes -r .github/requirements-resume.txt
+uv sync --locked --python 3.12
+uv pip check
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked python -m compileall -q swelist tests
+uv run --locked python -m pytest --cov-report=xml
 ```
 
-Run the relevant Python tests with `pytest`. CI checks dependencies, runs the full suite with coverage and compiles the Python files.
+For the full résumé rendering and archive tests, CI uses Python 3.12 on Ubuntu 24.04 x86-64. Keep the extra and PDF test group on both commands.
 
 ```sh
-python -m pip check
-python -m pytest --cov-report=xml
-python -m compileall -q swelist tests
+uv sync --locked --extra resume --group pdf
+uv pip check
+uv run --locked --extra resume --group pdf python -m pytest --cov-report=xml
+```
+
+### Build and validate distributions
+
+Use a clean `dist/` directory. The default `uv build` builds the sdist first, then the wheel from that sdist. Build offline with the synced backend so no second dependency resolution occurs.
+
+```sh
+uv sync --locked
+uv build --offline --no-build-isolation
+uv run --locked --offline python -m twine check dist/*
+```
+
+The published package still supports Python 3.7. On 3.7.17, pip rejects `uv_build==0.14.0` because it requires Python 3.8 or newer. We keep `setuptools.build_meta` for source installs. The lock selects setuptools 68.0.0 on 3.7 and 84.2.1 on 3.12. Editable installs need the `build` group even with `--no-dev`. CI tests the wheel separately with only runtime and résumé dependencies.
+
+### Update dependencies
+
+Edit `pyproject.toml` and run `uv lock` deliberately. Keep the build group aligned with `build-system.requires`. Review and commit `uv.lock`. Normal sync and run commands use `--locked` so stale locks fail. Dependency builds are disabled to require wheels. Keep the uv version and bootstrap hashes in `.github/uv.txt` in sync with `tool.uv.required-version`.
+
+The existing Swelist skill uses two pip files for its source-install fallback. Regenerate both from the lock after dependency changes. CI checks these exports for drift.
+
+```sh
+uv export --locked --only-group build > .github/requirements-ci.txt
+uv export --locked --no-default-groups --no-emit-project --extra resume > .github/requirements-resume.txt
 ```
 
 If a check fails, include the failure and its context in the pull request.
 
 ## Work on the documentation site
 
-The static site lives under `docs/`. Run `python -m pytest tests/test_landing.py` to check the landing page and its command examples.
+The static site lives under `docs/`. Run `uv run --locked python -m pytest tests/test_landing.py` to check the landing page and its command examples.
 
 ## Pull requests
 

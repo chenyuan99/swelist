@@ -1,6 +1,7 @@
-import os
-import json
 import ast
+import json
+import os
+
 import pytest
 from typer.testing import CliRunner
 
@@ -8,12 +9,14 @@ from swelist.main import app
 
 try:
     from dotenv import load_dotenv
+
     load_dotenv()
 except ImportError:
     pass
 
 try:
     from openai import OpenAI
+
     client = OpenAI()
     HAS_OPENAI = True
 except (ImportError, Exception):
@@ -23,8 +26,7 @@ SKILLS_PATH = "SKILLS.md"
 
 # Skip all tests in this module if OpenAI is not available or API key is not set
 pytestmark = pytest.mark.skipif(
-    not HAS_OPENAI or not os.getenv("OPENAI_API_KEY"),
-    reason="OpenAI module not installed or API key not set"
+    not HAS_OPENAI or not os.getenv("OPENAI_API_KEY"), reason="OpenAI module not installed or API key not set"
 )
 
 

@@ -135,7 +135,7 @@ def tracker_add(
 
 @tracker_app.command("update")
 def tracker_update(
-    name: str = typer.Argument(help='Application name to update'),
+    name: str = typer.Argument(help="Application name to update"),
     status: str = typer.Option(..., help=f"New status: {STATUS_HELP}"),
     notes: Optional[str] = typer.Option(None, help="Replace notes (omit to leave unchanged)"),
     db: str = typer.Option(DEFAULT_DB, help=DB_HELP),

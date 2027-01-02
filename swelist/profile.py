@@ -103,10 +103,7 @@ def _info_table(title: str, fields: dict, *, link_field: Optional[str] = None) -
 
     if not rows:
         return ""
-    return (
-        f'<section class="card"><h2>{escape(title)}</h2>'
-        f'<table class="info-table">{"".join(rows)}</table></section>'
-    )
+    return f'<section class="card"><h2>{escape(title)}</h2><table class="info-table">{"".join(rows)}</table></section>'
 
 
 def render_html(profile: dict) -> str:
@@ -118,11 +115,11 @@ def render_html(profile: dict) -> str:
     resume_html = ""
     if resume:
         resume_preview = resume[:500] + ("..." if len(resume) > 500 else "")
-        resume_html = f'''<section class="card">
+        resume_html = f"""<section class="card">
 <h2>Resume</h2>
 <pre class="resume-text">{escape(resume_preview)}</pre>
 <p class="note">Showing first 500 characters. Full resume available in profile.md</p>
-</section>'''
+</section>"""
 
     body_content = (
         _info_table("Personal Info", profile.get("personal", {}), link_field="linkedin url")

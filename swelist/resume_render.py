@@ -10,7 +10,6 @@ import sys
 import tarfile
 import tempfile
 import time
-from importlib import metadata
 from pathlib import Path
 
 YAML_LIMIT = 256 * 1024
@@ -162,6 +161,8 @@ def _environment(folder):
 def render(data: bytes) -> bytes:
     """Use the official CLI for both schema validation and real PDF compilation."""
     try:
+        from importlib import metadata
+
         if metadata.version("rendercv") != "2.8":
             raise ValueError(INSTALL)
         data = _render_input(data)

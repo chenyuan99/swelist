@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  UV_PYTHON_DOWNLOADS: never
+
 jobs:
   test:
     # Keep the 3.12 check name and run the full renderer and archive suite.
@@ -27,40 +30,43 @@ jobs:
       with:
         python-version: ${{ matrix.python-version }}
 
-    - name: Install locked wheels
+    - name: Install uv and sync locked wheels with RenderCV and PDF test tools
       run: |
-        python -m pip install --only-binary :all: --require-hashes -r .github/requirements-ci.txt
-
-    - name: Install locked RenderCV and PDF test tools
-      run: |
-        python -m pip install --only-binary :all: --require-hashes -r .github/requirements-resume.txt
+        python -m pip install --only-binary :all: --require-hashes -r .github/uv.txt
+        uv sync --locked --no-build --extra resume --group pdf
 
     - name: Run tests with coverage
       run: |
-        python -m pip check
-        python -m pytest --cov-report=xml
+        uv pip check
+        uv run --locked --extra resume --group pdf python -m pytest --cov-report=xml
 
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
-        token: ${{ secrets.CODECOV_TOKEN }}
+        token: ${{ github.event_name == 'push' && secrets.CODECOV_TOKEN || '' }}
         slug: chenyuan99/swelist
         files: coverage.xml
 
     - name: Check package build
       run: |
-        python -m build --no-isolation
-        python -m twine check dist/*
+        mkdir dist
+        uv build --offline --no-build-isolation
+        uv run --locked --offline python -m twine check dist/*
 
     - name: Render with the installed wheel outside the checkout
       run: |
+        export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/smoke"
+        uv sync --locked --no-build --no-default-groups --no-install-project --extra resume
         # Install exactly the local build without a resolver or network access.
         wheel=$(realpath dist/*.whl)
         digest=$(sha256sum "$wheel" | cut -d' ' -f1)
         printf '%s --hash=sha256:%s\n' "$wheel" "$digest" > "$RUNNER_TEMP/wheel.txt"
-        python -m pip install --only-binary :all: --require-hashes --no-index --no-deps -r "$RUNNER_TEMP/wheel.txt"
+        source "$UV_PROJECT_ENVIRONMENT/bin/activate"
+        uv pip install --only-binary :all: --require-hashes --no-index --no-deps -r "$RUNNER_TEMP/wheel.txt"
+        uv pip check
         cd "$RUNNER_TEMP"
         export HOME="$(mktemp -d)"
+        swelist --version
         swelist resume import sample "$GITHUB_WORKSPACE/tests/fixtures/rendercv/rich.yml"
         swelist resume render sample "$HOME/sample.pdf"
         test -s "$HOME/sample.pdf"
@@ -84,7 +90,16 @@ jobs:
       with:
         python-version: "3.12"
 
-    - run: python -m compileall -q swelist tests
+    - name: Check Python and the skill's generated compatibility exports
+      shell: bash
+      run: |
+        python -m pip install --only-binary :all: --require-hashes -r .github/uv.txt
+        uv sync --locked --no-build
+        uv run --locked ruff check
+        uv run --locked ruff format --check
+        uv run --locked python -m compileall -q swelist tests
+        uv export --locked --only-group build | diff -u .github/requirements-ci.txt -
+        uv export --locked --no-default-groups --no-emit-project --extra resume | diff -u .github/requirements-resume.txt -
 
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:

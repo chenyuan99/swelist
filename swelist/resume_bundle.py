@@ -4,8 +4,8 @@ import io
 import json
 import os
 import stat
-import zipfile
 import uuid
+import zipfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -231,7 +231,10 @@ def export(conn, event_id):
         frozen = json.loads(row["manifest"])
         # A local destination may be renamed and an identical local version may
         # have a different creation time; neither changes the original receipt.
-        if frozen["submission"] != manifest["submission"] or frozen["application"]["company"] != manifest["application"]["company"]:
+        if (
+            frozen["submission"] != manifest["submission"]
+            or frozen["application"]["company"] != manifest["application"]["company"]
+        ):
             raise ValueError("Portable receipt metadata disagrees with the stored submission.")
         if any(frozen["source"][key] != manifest["source"][key] for key in ("version", "filename", "sha256")):
             raise ValueError("Portable receipt metadata disagrees with the stored version.")
@@ -287,8 +290,12 @@ def restore(conn, manifest, source, submitted, destination, create_application=F
     if source != submitted:
         _render(conn, original["version"], receipt, submitted)
     values = (
-        original["version"], application["name"], application["company"],
-        receipt["submitted_on"], receipt["filename"], receipt["sha256"],
+        original["version"],
+        application["name"],
+        application["company"],
+        receipt["submitted_on"],
+        receipt["filename"],
+        receipt["sha256"],
     )
     existing = conn.execute(
         """SELECT h.* FROM resume_receipts r JOIN resume_history h ON r.history_id=h.id
@@ -306,6 +313,8 @@ def restore(conn, manifest, source, submitted, destination, create_application=F
            VALUES (?,?,?,'submission',?,?,?,?)""",
         (*values, receipt["recorded_at"]),
     ).lastrowid
-    conn.execute("INSERT INTO resume_receipts(history_id,receipt_id,manifest) VALUES (?,?,?)",
-                 (event_id, manifest["receipt_id"], _manifest_json(manifest)))
+    conn.execute(
+        "INSERT INTO resume_receipts(history_id,receipt_id,manifest) VALUES (?,?,?)",
+        (event_id, manifest["receipt_id"], _manifest_json(manifest)),
+    )
     return event_id

@@ -1,12 +1,18 @@
 """Profile subcommands for swelist CLI."""
 
 import os
+from typing import Optional
+
 import typer
-from pathlib import Path
-from typing import Optional, Annotated
 from rich import print
 
 from swelist.profile import build_profile_report
+
+try:
+    from typing import Annotated
+except ImportError:  # Python 3.7 and 3.8
+    from typing_extensions import Annotated
+
 
 profile_app = typer.Typer(help="Manage and export your career profile")
 
@@ -19,9 +25,7 @@ def _get_profile_path() -> str:
 
 @profile_app.command()
 def report(
-    output: Annotated[
-        Optional[str], typer.Option(help="Output HTML file path (default: reports/profile.html)")
-    ] = None,
+    output: Annotated[Optional[str], typer.Option(help="Output HTML file path (default: reports/profile.html)")] = None,
 ):
     """Generate an HTML profile report from profile.md"""
     profile_path = _get_profile_path()

@@ -11,7 +11,6 @@ from typer.main import get_command
 
 from swelist.main import app
 
-
 ROOT = Path(__file__).parents[1]
 PAGE = (ROOT / "docs/index.html").read_text(encoding="utf-8")
 COMMANDS = re.findall(r'<div class="command"><code>([^<]+)</code>', PAGE)
@@ -46,9 +45,15 @@ def test_copyable_command_parses(example):
 
 
 def test_brand_assets_are_served_and_match_their_sources():
-    for name in ("owlffer.svg", "favicon.ico", "favicon-16.png", "favicon-32.png",
-                 "apple-touch-icon.png", "social-preview.png"):
-        assert f"{name}\"" in PAGE
+    for name in (
+        "owlffer.svg",
+        "favicon.ico",
+        "favicon-16.png",
+        "favicon-32.png",
+        "apple-touch-icon.png",
+        "social-preview.png",
+    ):
+        assert f'{name}"' in PAGE
         assert (ROOT / "docs" / name).read_bytes() == (ROOT / "assets/brand" / name).read_bytes()
     assert all(' alt="' in tag for tag in re.findall(r"<img [^>]+>", PAGE))
 

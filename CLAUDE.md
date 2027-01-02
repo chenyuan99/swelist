@@ -8,9 +8,12 @@ a set of Claude Code skills for managing job applications via Gmail and Notion.
 ## Development Quick Reference
 
 ```bash
-pytest                          # run full test suite with coverage
-python -m build                 # build distribution artifacts
-twine check dist/*              # validate package before publishing
+uv sync --locked --python 3.12
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked python -m pytest --cov-report=xml
+uv build --offline --no-build-isolation
+uv run --locked --offline python -m twine check dist/*
 swelist run                     # list recent internship postings
 swelist jobgpt ask "..."        # AI career advice (requires OPENAI_API_KEY)
 swelist tracker init            # create local SQLite application tracker
@@ -24,12 +27,10 @@ swelist resume --help           # local versions, RenderCV PDFs and submission r
 swelist profile report          # generate an HTML career profile from profile.md
 ```
 
-Python 3.9–3.12 supported. Install dev deps: `pip install -r requirements.txt`
-
-CI and PyPI builds use the same hashed wheels. After editing `requirements.txt` or the build
-requirements, update `.github/requirements-ci.in` as needed and rerun the command in the
-header of `.github/requirements-ci.txt`. Use `--upgrade` for a deliberate dependency refresh.
-Keep `--no-isolation` on the build so it uses the verified build tools.
+Use Python 3.9–3.12 for development. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the
+hashed uv bootstrap, Python 3.12 résumé suite and distribution checks. Edit dependencies
+in `pyproject.toml`, run `uv lock` and refresh both generated skill compatibility exports.
+Keep builds offline with the locked build tools.
 
 For ClawHub updates, edit `.github/clawhub/package.json`, then run
 `npm install --package-lock-only --ignore-scripts` and `npm ci --ignore-scripts` in that
@@ -68,9 +69,9 @@ README.md              user-facing documentation
 
 Top-level commands include the following
 
-- `swelist resume` — local snapshots, rendering and submission history. Install `.[resume]` on Python 3.12+ and pypdf for full tests. Regenerate the separate Linux CI lock using the command at the top of `.github/requirements-resume.txt` after changing renderer dependencies.
+- `swelist resume` — local snapshots, rendering and submission history. For full tests use `uv sync --locked --extra resume --group pdf` on Python 3.12.
 - `swelist run` — fetches live job JSON from GitHub, filters by timeframe/location, prints plain text
-- `swelist jobgpt <subcommand>` — delegates to `swelist/jobgpt.py` (requires `openai` extra)
+- `swelist jobgpt <subcommand>` — delegates to `swelist/jobgpt.py` (requires `ai` extra)
 - `swelist tracker <subcommand>` — local SQLite application tracker (`swelist/tracker.py`); subcommands: `init`, `add`, `update`, `get`, `list`, `export`, `report`
 
 **Key conventions**:
@@ -145,21 +146,19 @@ The `application-manager` skill needs these MCP tools allowed in `.claude/settin
 ## Testing
 
 ```bash
-pytest                          # all tests
-pytest tests/test_main.py       # job listing tests only
-pytest tests/test_jobgpt.py     # jobgpt tests only (mocks OpenAI)
-pytest tests/test_tracker.py    # tracker CLI tests (28 tests, 100% coverage)
-pytest tests/test_report.py     # HTML dashboard generator tests (report.py, 99% coverage)
-pytest --co -q                  # list all test names without running
+uv run --locked python -m pytest tests/test_main.py
+uv run --locked python -m pytest tests/test_jobgpt.py
+uv run --locked python -m pytest tests/test_tracker.py
+uv run --locked python -m pytest tests/test_report.py
+uv run --locked python -m pytest --co -q
+uv run --locked --extra resume --group pdf python -m pytest --cov-report=xml
 ```
 
-`test_agent.py` is skipped automatically when the `openai` package is not installed.
-
----
+Keep `OPENAI_API_KEY` unset and omit the `ai` extra to skip live tests in `test_agent.py`.
 
 ## Publishing
 
-Keep the package version in `setup.py` and `swelist/main.py` in sync. Update
+Keep the package version in `pyproject.toml` and `swelist/main.py` in sync. Update
 the version test and release link in `docs/index.html`. Publishing a GitHub
 release (tag `vX.Y.Z`) triggers `.github/workflows/python-publish.yml`, which
 builds and checks the wheel and sdist, then publishes via PyPI trusted publishing.

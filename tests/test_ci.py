@@ -1,12 +1,23 @@
-"""Regression checks for the locked Python installs in the CI workflow."""
+"""Regression checks for locked installs and the release handoff."""
 
+import re
 import shlex
 from pathlib import Path
 
+import pytest
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
+
+ROOT = Path(__file__).parents[1]
+CI = (ROOT / ".github/workflows/ci.yml").read_text()
+RELEASE = (ROOT / ".github/workflows/python-publish.yml").read_text()
+
 
 def test_ci_installs_only_hashed_wheels():
-    workflow = Path(__file__).parents[1] / ".github/workflows/ci.yml"
-    commands = [shlex.split(line) for line in workflow.read_text().splitlines() if "pip install" in line]
+    commands = [shlex.split(line) for line in (CI + RELEASE).splitlines() if "pip install" in line]
     assert commands
     for command in commands:
         assert "--require-hashes" in command
@@ -14,3 +25,52 @@ def test_ci_installs_only_hashed_wheels():
     local = next(command for command in commands if "$RUNNER_TEMP/wheel.txt" in command)
     assert "--no-index" in local
     assert "--no-deps" in local
+    assert "--no-default-groups --no-install-project --extra resume" in CI
+
+
+def test_locked_wheels_and_build_tools():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    uv = project["tool"]["uv"]
+    assert uv["no-build"] is True
+    assert uv["no-build-isolation-package"] == ["swelist"]
+    bootstrap = (ROOT / ".github/uv.txt").read_text().split()
+    assert bootstrap[0] == "uv" + uv["required-version"]
+    assert any(re.fullmatch("--hash=sha256:[0-9a-f]{64}", arg) for arg in bootstrap)
+    assert project["build-system"]["requires"] == project["dependency-groups"]["build"]
+
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    assert lock["requires-python"] == project["project"]["requires-python"]
+    for package in lock["package"]:
+        if package["name"] == "swelist":
+            assert package["source"] == {"editable": "."}
+            continue
+        assert package["source"] == {"registry": "https://pypi.org/simple"}
+        assert package["wheels"]
+        for wheel in package["wheels"]:
+            assert re.fullmatch("sha256:[0-9a-f]{64}", wheel["hash"])
+
+
+@pytest.mark.parametrize("workflow", [CI, RELEASE], ids=["ci", "release"])
+def test_workflows_use_locked_uv(workflow):
+    assert "--require-hashes -r .github/uv.txt" in workflow
+    assert "uv sync --locked --no-build" in workflow
+    assert "uv build --offline --no-build-isolation" in workflow
+    for line in workflow.splitlines():
+        if line.strip().startswith(("uv sync ", "uv run ", "uv export ")):
+            assert "--locked" in shlex.split(line)
+        if line.strip().startswith("uv sync "):
+            assert "--no-build" in shlex.split(line)
+
+
+def test_only_release_publisher_can_request_identity():
+    build, publish = RELEASE.split("  pypi-publish:", 1)
+    assert "id-token:" not in CI + build
+    assert "types: [published]" in build
+    assert "id-token: write" in publish
+    assert "name: pypi" in publish
+    assert "name: release-dists" in build and "name: release-dists" in publish
+    assert "needs.release-build.outputs.digest" in publish
+    assert publish.index('test "$digest" = "$EXPECTED"') < publish.index("pypa/gh-action-pypi-publish@")
+    assert "packages-dir: dist/" in publish
+    assert "checkout@" not in publish
+    assert "uv build" not in publish

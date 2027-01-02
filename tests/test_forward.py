@@ -7,7 +7,6 @@ from urllib.parse import urlsplit
 
 import pytest
 
-
 ROOT = Path(__file__).parents[1]
 TARGET = "https://www.offerplus.io/swelist"
 SOURCE = "https://yuanchen.io/swelist"
@@ -16,14 +15,22 @@ SECTIONS = "top sections demo demo-title run offerplus apply tracker profile ski
 
 def forward(url):
     parsed = urlsplit(url)
-    location = dict(origin=f"{parsed.scheme}://{parsed.netloc}", pathname=parsed.path,
-                    hash="#" + parsed.fragment, search=parsed.query)
+    location = dict(
+        origin=f"{parsed.scheme}://{parsed.netloc}", pathname=parsed.path, hash="#" + parsed.fragment, search=parsed.query
+    )
     return subprocess.check_output(
-        ["node", "-e", """
+        [
+            "node",
+            "-e",
+            """
         globalThis.location = JSON.parse(process.argv[1]);
         location.replace = href => process.stdout.write(href);
         require('./docs/forward.js');
-        """, json.dumps(location)], cwd=ROOT, text=True
+        """,
+            json.dumps(location),
+        ],
+        cwd=ROOT,
+        text=True,
     )
 
 
